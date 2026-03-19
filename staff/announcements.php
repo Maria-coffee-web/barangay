@@ -217,6 +217,7 @@ $announcements = $conn->query("SELECT * FROM announcements
                     <a href="dashboard.php" class="text-white/80 hover:text-white transition font-medium">Dashboard</a>
                     <a href="appointments.php" class="text-white/80 hover:text-white transition font-medium">Appointments</a>
                     <a href="blotter.php" class="text-white/80 hover:text-white transition font-medium">Blotter</a>
+                    <a href="incidents.php" class="text-white/80 hover:text-white transition font-medium">Incidents</a>
                     <a href="announcements.php" class="text-white font-semibold border-b-2 border-white pb-1">Announcements</a>
                     <a href="profile.php" class="text-white/80 hover:text-white transition font-medium">Profile</a>
                 </div>

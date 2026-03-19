@@ -28,9 +28,9 @@ $staff = $stmt->get_result()->fetch_assoc();
 if (isset($_POST['update_status'])) {
     $appointment_id = $_POST['appointment_id'];
     $new_status = $_POST['new_status'];
-    
+
     $update = $conn->query("UPDATE certificate_requests SET appointment_status = '$new_status' WHERE id = $appointment_id");
-    
+
     if ($update) {
         $success = "Appointment status updated to " . ucfirst($new_status) . "!";
     } else {
@@ -95,13 +95,33 @@ $cancelled_count = $conn->query("SELECT COUNT(*) as total FROM certificate_reque
             --gray-soft: #E2E8F0;
         }
 
-        .bg-primary-dark { background-color: var(--primary-dark); }
-        .bg-primary { background-color: var(--primary); }
-        .bg-secondary { background-color: var(--secondary); }
-        .bg-accent { background-color: var(--accent); }
-        .text-primary-dark { color: var(--primary-dark); }
-        .text-primary { color: var(--primary); }
-        .border-primary { border-color: var(--primary); }
+        .bg-primary-dark {
+            background-color: var(--primary-dark);
+        }
+
+        .bg-primary {
+            background-color: var(--primary);
+        }
+
+        .bg-secondary {
+            background-color: var(--secondary);
+        }
+
+        .bg-accent {
+            background-color: var(--accent);
+        }
+
+        .text-primary-dark {
+            color: var(--primary-dark);
+        }
+
+        .text-primary {
+            color: var(--primary);
+        }
+
+        .border-primary {
+            border-color: var(--primary);
+        }
 
         body {
             background-color: var(--bg-light);
@@ -220,24 +240,24 @@ $cancelled_count = $conn->query("SELECT COUNT(*) as total FROM certificate_reque
             display: inline-block;
         }
 
-        .status-pending { 
-            background: #FEF3C7; 
-            color: #92400E; 
+        .status-pending {
+            background: #FEF3C7;
+            color: #92400E;
         }
 
-        .status-confirmed { 
-            background: #DBEAFE; 
-            color: #1E40AF; 
+        .status-confirmed {
+            background: #DBEAFE;
+            color: #1E40AF;
         }
 
-        .status-completed { 
-            background: #D1FAE5; 
-            color: #065F46; 
+        .status-completed {
+            background: #D1FAE5;
+            color: #065F46;
         }
 
-        .status-cancelled { 
-            background: #FEE2E2; 
-            color: #991B1B; 
+        .status-cancelled {
+            background: #FEE2E2;
+            color: #991B1B;
         }
 
         /* Transaction Code */
@@ -361,6 +381,7 @@ $cancelled_count = $conn->query("SELECT COUNT(*) as total FROM certificate_reque
                     <a href="dashboard.php" class="text-white/80 hover:text-white transition font-medium">Dashboard</a>
                     <a href="appointments.php" class="text-white font-semibold border-b-2 border-white pb-1">Appointments</a>
                     <a href="blotter.php" class="text-white/80 hover:text-white transition font-medium">Blotter</a>
+                    <a href="profile.php" class="text-white/80 hover:text-white transition font-medium">Incidents</a>
                     <a href="announcements.php" class="text-white/80 hover:text-white transition font-medium">Announcements</a>
                     <a href="profile.php" class="text-white/80 hover:text-white transition font-medium">Profile</a>
                 </div>
@@ -425,7 +446,7 @@ $cancelled_count = $conn->query("SELECT COUNT(*) as total FROM certificate_reque
                 <i class="fas fa-check-circle mr-2"></i> <?php echo $success; ?>
             </div>
         <?php endif; ?>
-        
+
         <?php if (isset($error)): ?>
             <div class="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded mb-4">
                 <i class="fas fa-exclamation-circle mr-2"></i> <?php echo $error; ?>
@@ -456,23 +477,36 @@ $cancelled_count = $conn->query("SELECT COUNT(*) as total FROM certificate_reque
                                             <?php echo ucfirst($row['appointment_status']); ?>
                                         </span>
                                     </div>
-                                    
+
                                     <h3 class="text-lg font-bold text-primary-dark">
                                         <?php echo htmlspecialchars($row['first_name'] . ' ' . $row['last_name']); ?>
                                     </h3>
-                                    
+
                                     <p class="text-sm text-gray-600">
                                         <?php echo htmlspecialchars($row['appointment_type']); ?>
                                     </p>
-                                    
+
                                     <div class="flex flex-wrap gap-4 mt-2 text-sm text-gray-500">
                                         <span>
                                             <i class="fas fa-calendar mr-1"></i>
-                                            Preferred: <?php echo date('M d, Y', strtotime($row['preferred_date'])); ?>
+                                            Preferred:
+                                            <?php
+                                            if (!empty($row['preferred_date'])) {
+                                                echo date('M d, Y', strtotime($row['preferred_date']));
+                                            } else {
+                                                echo '<span class="text-gray-400">Not set</span>';
+                                            }
+                                            ?>
                                         </span>
                                         <span>
                                             <i class="fas fa-clock mr-1"></i>
-                                            <?php echo date('h:i A', strtotime($row['preferred_time'])); ?>
+                                            <?php
+                                            if (!empty($row['preferred_time'])) {
+                                                echo date('h:i A', strtotime($row['preferred_time']));
+                                            } else {
+                                                echo '<span class="text-gray-400">Not set</span>';
+                                            }
+                                            ?>
                                         </span>
                                         <span>
                                             <i class="fas fa-phone mr-1"></i>
@@ -547,4 +581,5 @@ $cancelled_count = $conn->query("SELECT COUNT(*) as total FROM certificate_reque
         </div>
     </footer>
 </body>
+
 </html>

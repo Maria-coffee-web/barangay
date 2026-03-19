@@ -199,11 +199,24 @@ $cancelled_count = $conn->query("SELECT COUNT(*) as total FROM certificate_reque
                                     <div class="flex flex-wrap gap-4 mt-2 text-sm text-gray-500">
                                         <span>
                                             <i class="fas fa-calendar mr-1"></i>
-                                            Preferred: <?= date('M d, Y', strtotime($row['preferred_date'])) ?>
+                                            Preferred:
+                                            <?php
+                                            if (!empty($row['preferred_date'])) {
+                                                echo date('M d, Y', strtotime($row['preferred_date']));
+                                            } else {
+                                                echo '<span class="text-gray-400">Not set</span>';
+                                            }
+                                            ?>
                                         </span>
                                         <span>
                                             <i class="fas fa-clock mr-1"></i>
-                                            <?= date('h:i A', strtotime($row['preferred_time'])) ?>
+                                            <?php
+                                            if (!empty($row['preferred_time'])) {
+                                                echo date('h:i A', strtotime($row['preferred_time']));
+                                            } else {
+                                                echo '<span class="text-gray-400">Not set</span>';
+                                            }
+                                            ?>
                                         </span>
                                     </div>
                                 </div>

@@ -372,7 +372,7 @@ class Auth
 
         if ($user_id) {
             // Get user details
-            $stmt = $this->conn->prepare("SELECT id, email, first_name, last_name, role FROM users WHERE id = ?");
+            $stmt = $this->conn->prepare("SELECT id, email, first_name, last_name, role, last_login FROM users WHERE id = ?");
             $stmt->bind_param("i", $user_id);
             $stmt->execute();
             $user = $stmt->get_result()->fetch_assoc();
@@ -387,10 +387,15 @@ class Auth
             $_SESSION['user_name'] = $user['first_name'] . ' ' . $user['last_name'];
             $_SESSION['user_role'] = $user['role'];
 
-            // Return SUCCESS with ROLE
+            // ✅ I-UPDATE ANG LAST LOGIN TIMESTAMP
+            $update = $this->conn->prepare("UPDATE users SET last_login = NOW() WHERE id = ?");
+            $update->bind_param("i", $user_id);
+            $update->execute();
+
             return ['success' => true, 'role' => $user['role']];
         }
 
         return ['success' => false, 'message' => 'Invalid or expired OTP'];
     }
 }
+?>

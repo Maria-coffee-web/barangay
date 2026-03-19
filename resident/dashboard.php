@@ -306,7 +306,7 @@ $announcements = $conn->query("SELECT * FROM announcements WHERE is_published = 
                         <p class="text-sm font-bold text-white whitespace-nowrap"><?php echo htmlspecialchars($user['first_name'] . ' ' . $user['last_name']); ?></p>
                         <p class="text-xs text-white/80 font-medium">Resident</p>
                     </div>
-                    <a href="logout.php" class="btn-logout text-white flex items-center px-4 py-2 text-sm whitespace-nowrap">
+                    <a href="#" onclick="confirmLogout(event)" class="btn-logout text-white flex items-center px-4 py-2 text-sm whitespace-nowrap">
                         <i class="fas fa-sign-out-alt mr-2"></i>
                         <span class="hidden sm:inline font-medium">Logout</span>
                     </a>
@@ -550,6 +550,13 @@ $announcements = $conn->query("SELECT * FROM announcements WHERE is_published = 
             const menu = document.getElementById('mobile-menu');
             menu.classList.toggle('hidden');
         });
+
+            function confirmLogout(event) {
+                event.preventDefault();
+                if (confirm('Are you sure you want to logout?')) {
+                    window.location.href = 'logout.php';
+                }
+            }
     </script>
 </body>
 

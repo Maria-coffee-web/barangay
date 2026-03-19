@@ -13,6 +13,12 @@ if (!isset($_SESSION['user_id']) || $_SESSION['user_role'] != 'staff') {
     exit;
 }
 
+// DEBUG - ALISIN LATER
+echo "Session user_id: " . ($_SESSION['user_id'] ?? 'NOT SET') . "<br>";
+echo "Session user_role: " . ($_SESSION['user_role'] ?? 'NOT SET') . "<br>";
+echo "Current script: " . __FILE__ . "<br>";
+exit;
+
 $conn = new mysqli(DB_HOST, DB_USER, DB_PASS, DB_NAME);
 
 // Get statistics

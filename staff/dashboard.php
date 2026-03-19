@@ -7,8 +7,8 @@ if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
 
-// Check if user is logged in and is admin
-if (!isset($_SESSION['user_id']) || $_SESSION['user_role'] != 'admin') {
+// Check if user is logged in and is staff
+if (!isset($_SESSION['user_id']) || $_SESSION['user_role'] != 'staff') {
     header('Location: ../public/login.php');
     exit;
 }

@@ -175,29 +175,54 @@ $dismissed_count = $conn->query("SELECT COUNT(*) as total FROM incident_reports 
     <nav class="nav-gradient text-white shadow-lg sticky top-0 z-50">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="flex justify-between items-center h-16">
-                <div class="flex items-center space-x-3">
+                <!-- Logo and Brand (left side) - REMOVED "Staff Portal" -->
+                <div class="flex items-center space-x-2 lg:space-x-3">
                     <div class="bg-white p-1 rounded-full shadow-md">
                         <img src="../assets/images/logo.jpg" alt="Logo" class="w-10 h-10 rounded-full object-cover">
                     </div>
                     <span class="text-xl font-bold text-white">Barangay San Roque</span>
-                    <span class="bg-white/20 text-white text-xs px-3 py-1 rounded-full font-medium backdrop-blur-sm">Staff Portal</span>
                 </div>
 
-                <div class="hidden md:flex items-center space-x-6">
-                    <a href="dashboard.php" class="text-white/80 hover:text-white transition font-medium">Dashboard</a>
-                    <a href="appointments.php" class="text-white/80 hover:text-white transition font-medium">Appointments</a>
-                    <a href="blotter.php" class="text-white/80 hover:text-white transition font-medium">Blotter</a>
-                    <a href="incidents.php" class="text-white font-semibold border-b-2 border-white pb-1">Incidents</a>
-                    <a href="announcements.php" class="text-white/80 hover:text-white transition font-medium">Announcements</a>
-                    <a href="profile.php" class="text-white/80 hover:text-white transition font-medium">Profile</a>
+                <?php
+                // Tukuyin ang kasalukuyang page filename
+                $current_page = basename($_SERVER['PHP_SELF']);
+                ?>
+
+                <!-- Desktop Menu - CENTERED (COMPRESSED like resident) -->
+                <div class="hidden md:flex items-center justify-center flex-1 space-x-1 lg:space-x-2 xl:space-x-3">
+                    <a href="dashboard.php" class="px-1.5 lg:px-2 py-2 text-xs lg:text-sm font-medium whitespace-nowrap transition
+        <?php echo ($current_page == 'dashboard.php') ? 'text-white border-b-2 border-white' : 'text-white/90 hover:text-white'; ?>">
+                        Dashboard
+                    </a>
+                    <a href="appointments.php" class="px-1.5 lg:px-2 py-2 text-xs lg:text-sm font-medium whitespace-nowrap transition
+        <?php echo ($current_page == 'appointments.php') ? 'text-white border-b-2 border-white' : 'text-white/90 hover:text-white'; ?>">
+                        Appointments
+                    </a>
+                    <a href="blotter.php" class="px-1.5 lg:px-2 py-2 text-xs lg:text-sm font-medium whitespace-nowrap transition
+        <?php echo ($current_page == 'blotter.php') ? 'text-white border-b-2 border-white' : 'text-white/90 hover:text-white'; ?>">
+                        Blotter
+                    </a>
+                    <a href="incidents.php" class="px-1.5 lg:px-2 py-2 text-xs lg:text-sm font-medium whitespace-nowrap transition
+        <?php echo ($current_page == 'incidents.php') ? 'text-white border-b-2 border-white' : 'text-white/90 hover:text-white'; ?>">
+                        Incidents
+                    </a>
+                    <a href="announcements.php" class="px-1.5 lg:px-2 py-2 text-xs lg:text-sm font-medium whitespace-nowrap transition
+        <?php echo ($current_page == 'announcements.php') ? 'text-white border-b-2 border-white' : 'text-white/90 hover:text-white'; ?>">
+                        Announcements
+                    </a>
+                    <a href="profile.php" class="px-1.5 lg:px-2 py-2 text-xs lg:text-sm font-medium whitespace-nowrap transition
+        <?php echo ($current_page == 'profile.php') ? 'text-white border-b-2 border-white' : 'text-white/90 hover:text-white'; ?>">
+                        Profile
+                    </a>
                 </div>
 
+                <!-- User Menu (right side) - COMPACT: name and position only -->
                 <div class="flex items-center space-x-4">
                     <div class="hidden md:block text-right">
-                        <p class="text-sm font-bold text-white"><?= htmlspecialchars($staff['first_name'] . ' ' . $staff['last_name']) ?></p>
-                        <p class="text-xs text-white/80 font-medium"><?= htmlspecialchars($staff['position'] ?? 'Staff') ?></p>
+                        <p class="text-sm font-bold text-white whitespace-nowrap"><?= htmlspecialchars($staff['first_name'] . ' ' . $staff['last_name']) ?></p>
+                        <p class="text-xs text-white/80 font-medium whitespace-nowrap"><?= htmlspecialchars($staff['position'] ?? 'Staff') ?></p>
                     </div>
-                    <a href="logout.php" class="bg-white/20 hover:bg-white/30 text-white px-4 py-2 rounded-lg transition text-sm font-medium backdrop-blur-sm flex items-center">
+                    <a href="logout.php" onclick="return confirm('Are you sure you want to logout?')" class="bg-white/20 hover:bg-white/30 text-white px-4 py-2 rounded-lg transition text-sm font-medium backdrop-blur-sm flex items-center">
                         <i class="fas fa-sign-out-alt mr-2"></i> Logout
                     </a>
                 </div>

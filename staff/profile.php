@@ -9,7 +9,7 @@ if (session_status() === PHP_SESSION_NONE) {
 
 // Check if user is logged in and is staff
 if (!isset($_SESSION['user_id']) || $_SESSION['user_role'] != 'staff') {
-    header('Location: login.php');
+    header('Location: ../public/login.php');
     exit;
 }
 
@@ -17,6 +17,15 @@ $conn = new mysqli(DB_HOST, DB_USER, DB_PASS, DB_NAME);
 $user_id = $_SESSION['user_id'];
 $error = '';
 $success = '';
+
+// Get staff details - NO phone column
+$stmt = $conn->prepare("SELECT u.*, s.position, s.department, s.employee_id, s.address, s.profile_photo
+                        FROM users u 
+                        LEFT JOIN staff s ON u.id = s.user_id 
+                        WHERE u.id = ?");
+$stmt->bind_param("i", $user_id);
+$stmt->execute();
+$staff = $stmt->get_result()->fetch_assoc();
 
 // Handle photo upload
 if (isset($_POST['upload_photo'])) {
@@ -45,7 +54,7 @@ if (isset($_POST['upload_photo'])) {
             if ($check->num_rows > 0) {
                 // Get old photo to delete
                 $old = $conn->query("SELECT profile_photo FROM staff WHERE user_id = $user_id")->fetch_assoc();
-                if ($old['profile_photo'] && file_exists(__DIR__ . '/../' . $old['profile_photo'])) {
+                if (!empty($old['profile_photo']) && file_exists(__DIR__ . '/../' . $old['profile_photo'])) {
                     unlink(__DIR__ . '/../' . $old['profile_photo']);
                 }
                 $conn->query("UPDATE staff SET profile_photo = '$photo_path' WHERE user_id = $user_id");
@@ -53,6 +62,15 @@ if (isset($_POST['upload_photo'])) {
                 $conn->query("INSERT INTO staff (user_id, profile_photo) VALUES ($user_id, '$photo_path')");
             }
             $success = "Profile photo updated successfully!";
+
+            // Refresh staff data
+            $stmt = $conn->prepare("SELECT u.*, s.position, s.department, s.employee_id, s.address, s.profile_photo
+                                    FROM users u 
+                                    LEFT JOIN staff s ON u.id = s.user_id 
+                                    WHERE u.id = ?");
+            $stmt->bind_param("i", $user_id);
+            $stmt->execute();
+            $staff = $stmt->get_result()->fetch_assoc();
         } else {
             $error = "Upload failed. Please try again.";
         }
@@ -61,27 +79,35 @@ if (isset($_POST['upload_photo'])) {
     }
 }
 
-// Handle profile update
+// Handle profile update - NO phone column
 if (isset($_POST['update_profile'])) {
-    $phone = $conn->real_escape_string($_POST['phone'] ?? '');
     $address = $conn->real_escape_string($_POST['address'] ?? '');
 
     $check = $conn->query("SELECT * FROM staff WHERE user_id = $user_id");
     if ($check->num_rows > 0) {
-        $conn->query("UPDATE staff SET contact_number='$phone', address='$address' WHERE user_id=$user_id");
+        $conn->query("UPDATE staff SET address='$address' WHERE user_id=$user_id");
     } else {
-        $conn->query("INSERT INTO staff (user_id, contact_number, address) VALUES ($user_id, '$phone', '$address')");
+        $conn->query("INSERT INTO staff (user_id, address) VALUES ($user_id, '$address')");
     }
     $success = "Profile updated successfully!";
+
+    // Refresh staff data
+    $stmt = $conn->prepare("SELECT u.*, s.position, s.department, s.employee_id, s.address, s.profile_photo
+                            FROM users u 
+                            LEFT JOIN staff s ON u.id = s.user_id 
+                            WHERE u.id = ?");
+    $stmt->bind_param("i", $user_id);
+    $stmt->execute();
+    $staff = $stmt->get_result()->fetch_assoc();
 }
 
-// Get user data with staff info
-$user = $conn->query("SELECT u.*, s.* FROM users u LEFT JOIN staff s ON u.id = s.user_id WHERE u.id = $user_id")->fetch_assoc();
+// Get phone from users table (if it exists there)
+$phone = $conn->query("SELECT phone FROM users WHERE id = $user_id")->fetch_assoc()['phone'] ?? '';
 
 // Default avatar if no photo
-$profile_photo = (!empty($user['profile_photo']) && file_exists(__DIR__ . '/../' . $user['profile_photo']))
-    ? '../' . $user['profile_photo'] . '?v=' . time()
-    : 'https://ui-avatars.com/api/?name=' . urlencode($user['first_name'] . '+' . $user['last_name']) . '&size=128&background=144425&color=fff&bold=true';
+$profile_photo = (!empty($staff['profile_photo']) && file_exists(__DIR__ . '/../' . $staff['profile_photo']))
+    ? '../' . $staff['profile_photo'] . '?v=' . time()
+    : 'https://ui-avatars.com/api/?name=' . urlencode($staff['first_name'] . '+' . $staff['last_name']) . '&size=128&background=144425&color=fff&bold=true';
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -99,7 +125,6 @@ $profile_photo = (!empty($user['profile_photo']) && file_exists(__DIR__ . '/../'
             box-sizing: border-box;
         }
 
-        /* New Color Palette - Matching Staff Portal */
         :root {
             --primary-dark: #144425;
             --primary: #46953D;
@@ -107,11 +132,9 @@ $profile_photo = (!empty($user['profile_photo']) && file_exists(__DIR__ . '/../'
             --accent: #82D1C5;
             --bg-light: #F8FAFC;
             --text-dark: #1E293B;
-            --text-light: #F8FAFC;
             --gray-soft: #E2E8F0;
         }
 
-        /* Background colors */
         .bg-primary-dark {
             background-color: var(--primary-dark);
         }
@@ -120,15 +143,6 @@ $profile_photo = (!empty($user['profile_photo']) && file_exists(__DIR__ . '/../'
             background-color: var(--primary);
         }
 
-        .bg-secondary {
-            background-color: var(--secondary);
-        }
-
-        .bg-accent {
-            background-color: var(--accent);
-        }
-
-        /* Text colors */
         .text-primary-dark {
             color: var(--primary-dark);
         }
@@ -137,140 +151,14 @@ $profile_photo = (!empty($user['profile_photo']) && file_exists(__DIR__ . '/../'
             color: var(--primary);
         }
 
-        .text-secondary {
-            color: var(--secondary);
-        }
-
-        .text-accent {
-            color: var(--accent);
-        }
-
-        /* Border colors */
-        .border-primary-dark {
-            border-color: var(--primary-dark);
-        }
-
-        .border-primary {
-            border-color: var(--primary);
-        }
-
-        .border-secondary {
-            border-color: var(--secondary);
-        }
-
-        .border-accent {
-            border-color: var(--accent);
-        }
-
         body {
             background: var(--bg-light);
-            margin: 0;
-            padding: 0;
         }
 
-        /* Layout */
-        html,
-        body {
-            height: 100%;
-            margin: 0;
-            padding: 0;
-            overflow: auto;
-            /* ITO ANG MAGPAPA-SCROLL */
-        }
-
-        /* Navigation */
         .nav-gradient {
             background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary) 100%);
         }
 
-        .dashboard-container {
-            display: flex;
-            height: 100vh;
-            width: 100vw;
-            overflow: hidden;
-            background: var(--bg-light);
-        }
-
-        /* Sidebar - Updated with new colors */
-        .sidebar {
-            background: var(--primary-dark);
-            color: white;
-            display: flex;
-            flex-direction: column;
-            height: 100vh;
-            overflow-y: auto;
-            width: 280px;
-            flex-shrink: 0;
-            box-shadow: 2px 0 10px rgba(0, 0, 0, 0.05);
-        }
-
-        .sidebar::-webkit-scrollbar {
-            width: 4px;
-        }
-
-        .sidebar::-webkit-scrollbar-track {
-            background: rgba(255, 255, 255, 0.1);
-        }
-
-        .sidebar::-webkit-scrollbar-thumb {
-            background: var(--primary);
-            border-radius: 4px;
-        }
-
-        /* Menu items */
-        .menu-item {
-            display: flex;
-            align-items: center;
-            padding: 12px 16px;
-            color: rgba(255, 255, 255, 0.8);
-            transition: all 0.2s;
-            margin: 4px 8px;
-            border-radius: 8px;
-            text-decoration: none;
-        }
-
-        .menu-item:hover {
-            background: rgba(70, 149, 61, 0.3);
-            color: white;
-        }
-
-        .menu-item.active {
-            background: var(--primary);
-            color: white;
-        }
-
-        .menu-item i {
-            width: 24px;
-            margin-right: 12px;
-        }
-
-        /* Main content */
-        .main-content {
-            flex: 1;
-            overflow-y: auto;
-            padding: 32px;
-            background: var(--bg-light);
-        }
-
-        /* Content wrapper */
-        .content-wrapper {
-            max-width: 1200px;
-            margin: 0 auto;
-            width: 100%;
-        }
-
-        /* Page header */
-        .page-header {
-            margin-bottom: 32px;
-        }
-
-        .page-header h1 {
-            color: var(--primary-dark);
-            font-size: 2rem;
-            font-weight: 700;
-        }
-
-        /* Card */
         .card {
             background: white;
             border: 1px solid var(--gray-soft);
@@ -294,7 +182,6 @@ $profile_photo = (!empty($user['profile_photo']) && file_exists(__DIR__ . '/../'
             padding: 32px;
         }
 
-        /* Profile photo */
         .profile-photo-container {
             position: relative;
             width: 160px;
@@ -329,7 +216,6 @@ $profile_photo = (!empty($user['profile_photo']) && file_exists(__DIR__ . '/../'
             display: none;
         }
 
-        /* Form elements */
         .form-label {
             display: block;
             color: var(--text-dark);
@@ -359,16 +245,9 @@ $profile_photo = (!empty($user['profile_photo']) && file_exists(__DIR__ . '/../'
 
         .form-input[readonly] {
             background: #F1F5F9;
-            border-color: var(--gray-soft);
             cursor: not-allowed;
         }
 
-        .form-textarea {
-            resize: vertical;
-            min-height: 100px;
-        }
-
-        /* Button */
         .btn-primary {
             background: var(--primary);
             color: white;
@@ -378,7 +257,6 @@ $profile_photo = (!empty($user['profile_photo']) && file_exists(__DIR__ . '/../'
             font-weight: 600;
             cursor: pointer;
             transition: all 0.3s;
-            font-size: 1rem;
             display: inline-flex;
             align-items: center;
             gap: 0.5rem;
@@ -387,10 +265,25 @@ $profile_photo = (!empty($user['profile_photo']) && file_exists(__DIR__ . '/../'
         .btn-primary:hover {
             background: var(--primary-dark);
             transform: translateY(-2px);
-            box-shadow: 0 10px 20px -5px rgba(20, 68, 37, 0.3);
         }
 
-        /* Messages */
+        .btn-outline {
+            background: white;
+            color: #166534;
+            padding: 0.75rem 2rem;
+            border-radius: 12px;
+            font-weight: 600;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            border: 2px solid #166534;
+        }
+
+        .btn-outline:hover {
+            background: var(--olive-soft);
+            transform: translateY(-2px);
+        }
+
         .message {
             padding: 1rem 1.5rem;
             border-radius: 12px;
@@ -410,7 +303,6 @@ $profile_photo = (!empty($user['profile_photo']) && file_exists(__DIR__ . '/../'
             color: #991B1B;
         }
 
-        /* Grid */
         .grid-2 {
             display: grid;
             grid-template-columns: repeat(2, 1fr);
@@ -423,7 +315,6 @@ $profile_photo = (!empty($user['profile_photo']) && file_exists(__DIR__ . '/../'
             gap: 20px;
         }
 
-        /* Section title */
         .section-title {
             color: var(--primary-dark);
             font-size: 1.125rem;
@@ -436,17 +327,14 @@ $profile_photo = (!empty($user['profile_photo']) && file_exists(__DIR__ . '/../'
 
         .section-title i {
             color: var(--primary);
-            font-size: 1.25rem;
         }
 
-        /* Divider */
         .divider {
             height: 1px;
             background: var(--gray-soft);
             margin: 32px 0 24px;
         }
 
-        /* Info styles */
         .info-label {
             color: var(--text-dark);
             font-size: 0.875rem;
@@ -457,24 +345,29 @@ $profile_photo = (!empty($user['profile_photo']) && file_exists(__DIR__ . '/../'
         .info-value {
             color: var(--text-dark);
             font-weight: 600;
-            font-size: 1rem;
         }
 
-        /* Responsive */
-        @media (max-width: 1024px) {
-            .sidebar {
-                width: 240px;
-            }
+        .space-y-4>*+* {
+            margin-top: 1rem;
+        }
+
+        .mt-8 {
+            margin-top: 2rem;
+        }
+
+        .text-center {
+            text-align: center;
+        }
+
+        .text-muted {
+            color: var(--text-dark);
+            opacity: 0.6;
         }
 
         @media (max-width: 768px) {
             .grid-2 {
                 grid-template-columns: 1fr;
                 gap: 24px;
-            }
-
-            .main-content {
-                padding: 20px;
             }
 
             .card-body {
@@ -496,58 +389,56 @@ $profile_photo = (!empty($user['profile_photo']) && file_exists(__DIR__ . '/../'
                 height: 140px;
             }
         }
-
-        /* Utilities */
-        .space-y-4>*+* {
-            margin-top: 1rem;
-        }
-
-        .space-y-6>*+* {
-            margin-top: 1.5rem;
-        }
-
-        .mt-8 {
-            margin-top: 2rem;
-        }
-
-        .mb-2 {
-            margin-bottom: 0.5rem;
-        }
-
-        .text-center {
-            text-align: center;
-        }
-
-        .text-muted {
-            color: var(--text-dark);
-            opacity: 0.6;
-        }
     </style>
 </head>
 
 <body>
-    <!-- Top Navigation -->
+    <!-- Navigation -->
     <nav class="nav-gradient text-white shadow-lg sticky top-0 z-50">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="flex justify-between items-center h-16">
-                <div class="flex items-center space-x-3">
+                <div class="flex items-center space-x-2 lg:space-x-3">
                     <div class="bg-white p-1 rounded-full shadow-md">
                         <img src="../assets/images/logo.jpg" alt="Logo" class="w-10 h-10 rounded-full object-cover">
                     </div>
                     <span class="text-xl font-bold text-white">Barangay San Roque</span>
-                    <span class="bg-white/20 text-white text-xs px-3 py-1 rounded-full font-medium backdrop-blur-sm">Staff Portal</span>
                 </div>
 
-                <div class="hidden md:flex items-center space-x-6">
-                    <a href="dashboard.php" class="text-white/80 hover:text-white transition font-medium">Dashboard</a>
-                    <a href="requests.php" class="text-white/80 hover:text-white transition font-medium">Appointments</a>
-                    <a href="blotter.php" class="text-white/80 hover:text-white transition font-medium">Blotter</a>
-                    <a href="announcements.php" class="text-white/80 hover:text-white transition font-medium">Announcements</a>
-                    <a href="profile.php" class="text-white font-semibold border-b-2 border-white pb-1">Profile</a>
+                <?php $current_page = basename($_SERVER['PHP_SELF']); ?>
+
+                <div class="hidden md:flex items-center justify-center flex-1 space-x-1 lg:space-x-2 xl:space-x-3">
+                    <a href="dashboard.php" class="px-1.5 lg:px-2 py-2 text-xs lg:text-sm font-medium whitespace-nowrap transition
+                        <?php echo ($current_page == 'dashboard.php') ? 'text-white border-b-2 border-white' : 'text-white/90 hover:text-white'; ?>">
+                        Dashboard
+                    </a>
+                    <a href="appointments.php" class="px-1.5 lg:px-2 py-2 text-xs lg:text-sm font-medium whitespace-nowrap transition
+                        <?php echo ($current_page == 'appointments.php') ? 'text-white border-b-2 border-white' : 'text-white/90 hover:text-white'; ?>">
+                        Appointments
+                    </a>
+                    <a href="blotter.php" class="px-1.5 lg:px-2 py-2 text-xs lg:text-sm font-medium whitespace-nowrap transition
+                        <?php echo ($current_page == 'blotter.php') ? 'text-white border-b-2 border-white' : 'text-white/90 hover:text-white'; ?>">
+                        Blotter
+                    </a>
+                    <a href="incidents.php" class="px-1.5 lg:px-2 py-2 text-xs lg:text-sm font-medium whitespace-nowrap transition
+                        <?php echo ($current_page == 'incidents.php') ? 'text-white border-b-2 border-white' : 'text-white/90 hover:text-white'; ?>">
+                        Incidents
+                    </a>
+                    <a href="announcements.php" class="px-1.5 lg:px-2 py-2 text-xs lg:text-sm font-medium whitespace-nowrap transition
+                        <?php echo ($current_page == 'announcements.php') ? 'text-white border-b-2 border-white' : 'text-white/90 hover:text-white'; ?>">
+                        Announcements
+                    </a>
+                    <a href="profile.php" class="px-1.5 lg:px-2 py-2 text-xs lg:text-sm font-medium whitespace-nowrap transition
+                        <?php echo ($current_page == 'profile.php') ? 'text-white border-b-2 border-white' : 'text-white/90 hover:text-white'; ?>">
+                        Profile
+                    </a>
                 </div>
 
                 <div class="flex items-center space-x-4">
-                    <a href="logout.php" class="bg-white/20 hover:bg-white/30 text-white px-4 py-2 rounded-lg transition text-sm font-medium backdrop-blur-sm flex items-center">
+                    <div class="hidden md:block text-right">
+                        <p class="text-sm font-bold text-white whitespace-nowrap"><?= htmlspecialchars($staff['first_name'] . ' ' . $staff['last_name']) ?></p>
+                        <p class="text-xs text-white/80 font-medium whitespace-nowrap"><?= htmlspecialchars($staff['position'] ?? 'Staff') ?></p>
+                    </div>
+                    <a href="logout.php" onclick="return confirm('Are you sure you want to logout?')" class="bg-white/20 hover:bg-white/30 text-white px-4 py-2 rounded-lg transition text-sm font-medium backdrop-blur-sm flex items-center">
                         <i class="fas fa-sign-out-alt mr-2"></i> Logout
                     </a>
                 </div>
@@ -557,24 +448,19 @@ $profile_photo = (!empty($user['profile_photo']) && file_exists(__DIR__ . '/../'
 
     <!-- Main Content -->
     <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-
-        <!-- Page Header -->
-        <div class="page-header">
-            <h1>My Profile</h1>
+        <div class="mb-6">
+            <h1 class="text-3xl font-bold text-primary-dark">My Profile</h1>
         </div>
 
-        <!-- Messages -->
         <?php if ($success): ?>
             <div class="message message-success">
-                <i class="fas fa-check-circle mr-2"></i>
-                <?php echo $success; ?>
+                <i class="fas fa-check-circle mr-2"></i> <?php echo $success; ?>
             </div>
         <?php endif; ?>
 
         <?php if ($error): ?>
             <div class="message message-error">
-                <i class="fas fa-exclamation-circle mr-2"></i>
-                <?php echo $error; ?>
+                <i class="fas fa-exclamation-circle mr-2"></i> <?php echo $error; ?>
             </div>
         <?php endif; ?>
 
@@ -606,30 +492,40 @@ $profile_photo = (!empty($user['profile_photo']) && file_exists(__DIR__ . '/../'
                                 <i class="fas fa-user-circle"></i>
                                 Personal Information
                             </h3>
-
                             <div class="space-y-4">
                                 <div>
                                     <label class="form-label">First Name</label>
-                                    <input type="text" value="<?php echo htmlspecialchars($user['first_name']); ?>"
+                                    <input type="text" value="<?php echo htmlspecialchars($staff['first_name']); ?>"
                                         class="form-input" readonly>
                                 </div>
-
                                 <div>
                                     <label class="form-label">Last Name</label>
-                                    <input type="text" value="<?php echo htmlspecialchars($user['last_name']); ?>"
+                                    <input type="text" value="<?php echo htmlspecialchars($staff['last_name']); ?>"
                                         class="form-input" readonly>
                                 </div>
-
                                 <div>
                                     <label class="form-label">Email Address</label>
-                                    <input type="email" value="<?php echo htmlspecialchars($user['email']); ?>"
+                                    <input type="email" value="<?php echo htmlspecialchars($staff['email']); ?>"
                                         class="form-input" readonly>
                                 </div>
-
-                                <?php if (!empty($user['position'])): ?>
+                                <?php if (!empty($staff['position'])): ?>
                                     <div>
                                         <label class="form-label">Position</label>
-                                        <input type="text" value="<?php echo htmlspecialchars($user['position']); ?>"
+                                        <input type="text" value="<?php echo htmlspecialchars($staff['position']); ?>"
+                                            class="form-input" readonly>
+                                    </div>
+                                <?php endif; ?>
+                                <?php if (!empty($staff['employee_id'])): ?>
+                                    <div>
+                                        <label class="form-label">Employee ID</label>
+                                        <input type="text" value="<?php echo htmlspecialchars($staff['employee_id']); ?>"
+                                            class="form-input" readonly>
+                                    </div>
+                                <?php endif; ?>
+                                <?php if (!empty($phone)): ?>
+                                    <div>
+                                        <label class="form-label">Phone Number</label>
+                                        <input type="text" value="<?php echo htmlspecialchars($phone); ?>"
                                             class="form-input" readonly>
                                     </div>
                                 <?php endif; ?>
@@ -642,21 +538,12 @@ $profile_photo = (!empty($user['profile_photo']) && file_exists(__DIR__ . '/../'
                                 <i class="fas fa-address-card"></i>
                                 Contact Information
                             </h3>
-
                             <div class="space-y-4">
-                                <div>
-                                    <label class="form-label">Phone Number</label>
-                                    <input type="text" name="phone"
-                                        value="<?php echo htmlspecialchars($user['contact_number'] ?? ''); ?>"
-                                        class="form-input"
-                                        placeholder="Enter your phone number">
-                                </div>
-
                                 <div>
                                     <label class="form-label">Address</label>
                                     <textarea name="address" rows="4"
                                         class="form-textarea"
-                                        placeholder="Enter your complete address"><?php echo htmlspecialchars($user['address'] ?? ''); ?></textarea>
+                                        placeholder="Enter your complete address"><?php echo htmlspecialchars($staff['address'] ?? ''); ?></textarea>
                                 </div>
                             </div>
                         </div>
@@ -671,25 +558,33 @@ $profile_photo = (!empty($user['profile_photo']) && file_exists(__DIR__ . '/../'
                             <i class="fas fa-cog"></i>
                             Account Information
                         </h3>
-
                         <div class="grid-2-small">
                             <div>
                                 <div class="info-label">Member Since</div>
-                                <div class="info-value"><?php echo date('F d, Y', strtotime($user['created_at'])); ?></div>
+                                <div class="info-value"><?php echo date('F d, Y', strtotime($staff['created_at'])); ?></div>
                             </div>
                             <div>
                                 <div class="info-label">Last Login</div>
-                                <div class="info-value"><?php echo $user['last_login'] ? date('F d, Y', strtotime($user['last_login'])) : 'Never'; ?></div>
+                                <div class="info-value"><?php echo !empty($staff['last_login']) ? date('F d, Y', strtotime($staff['last_login'])) : 'Never'; ?></div>
+                            </div>
+                            <div>
+                                <div class="info-label">Department</div>
+                                <div class="info-value"><?php echo htmlspecialchars($staff['department'] ?? 'N/A'); ?></div>
                             </div>
                         </div>
                     </div>
 
                     <!-- Submit Button -->
-                    <div class="mt-8">
+                    <div class="mt-8 flex flex-wrap items-center gap-4">
                         <button type="submit" name="update_profile" class="btn-primary">
                             <i class="fas fa-save mr-2"></i>
                             Save Changes
                         </button>
+
+                        <a href="dashboard.php" class="btn-outline">
+                            <i class="fas fa-arrow-left mr-2"></i>
+                            Back to Dashboard
+                        </a>
                     </div>
                 </form>
             </div>
@@ -702,6 +597,18 @@ $profile_photo = (!empty($user['profile_photo']) && file_exists(__DIR__ . '/../'
             <p class="text-gray-500 text-sm">© <?php echo date('Y'); ?> Barangay San Roque - Staff Portal</p>
         </div>
     </footer>
+
+    <script>
+        document.getElementById('profile_photo').addEventListener('change', function(e) {
+            if (this.files && this.files[0]) {
+                var reader = new FileReader();
+                reader.onload = function(e) {
+                    document.getElementById('profilePhoto').src = e.target.result;
+                }
+                reader.readAsDataURL(this.files[0]);
+            }
+        });
+    </script>
 </body>
 
 </html>

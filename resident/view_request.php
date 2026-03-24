@@ -38,9 +38,13 @@ if ($result->num_rows == 0) {
 }
 
 $request = $result->fetch_assoc();
+
+// Determine which status to display (use appointment_status if available)
+$status = $request['appointment_status'] ?? $request['status'] ?? 'pending';
 ?>
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -49,10 +53,21 @@ $request = $result->fetch_assoc();
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
     <style>
-        * { font-family: 'Inter', sans-serif; }
-        .bg-olive { background-color: #556B2F; }
-        .text-olive { color: #556B2F; }
-        .border-olive { border-color: #556B2F; }
+        * {
+            font-family: 'Inter', sans-serif;
+        }
+
+        .bg-olive {
+            background-color: #556B2F;
+        }
+
+        .text-olive {
+            color: #556B2F;
+        }
+
+        .border-olive {
+            border-color: #556B2F;
+        }
 
         .status-badge {
             padding: 4px 12px;
@@ -61,22 +76,66 @@ $request = $result->fetch_assoc();
             font-weight: 600;
             display: inline-block;
         }
-        .status-pending { background-color: #FEF3C7; color: #92400E; }
-        .status-approved { background-color: #D1FAE5; color: #065F46; }
-        .status-released { background-color: #DBEAFE; color: #1E40AF; }
-        .status-rejected { background-color: #FEE2E2; color: #991B1B; }
+
+        .status-pending {
+            background-color: #FEF3C7;
+            color: #92400E;
+        }
+
+        .status-confirmed {
+            background-color: #DBEAFE;
+            color: #1E40AF;
+        }
+
+        .status-approved {
+            background-color: #D1FAE5;
+            color: #065F46;
+        }
+
+        .status-completed {
+            background-color: #D1FAE5;
+            color: #065F46;
+        }
+
+        .status-released {
+            background-color: #DBEAFE;
+            color: #1E40AF;
+        }
+
+        .status-rejected {
+            background-color: #FEE2E2;
+            color: #991B1B;
+        }
+
+        .status-cancelled {
+            background-color: #FEE2E2;
+            color: #991B1B;
+        }
 
         .detail-label {
             font-size: 0.875rem;
             color: #6b7280;
             margin-bottom: 0.25rem;
         }
+
         .detail-value {
             font-weight: 500;
             color: #1f2937;
         }
+
+        .transaction-code {
+            font-family: monospace;
+            background: #f3f4f6;
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            letter-spacing: 1px;
+            display: inline-block;
+        }
     </style>
 </head>
+
 <body class="bg-gray-50">
 
     <!-- Navigation -->
@@ -87,10 +146,9 @@ $request = $result->fetch_assoc();
                 <span class="text-xl font-bold text-olive">Barangay San Roque</span>
             </div>
             <div class="flex items-center gap-4">
-                <a href="dashboard.php" class="text-gray-600 hover:text-olive">Dashboard</a>
-                <a href="logout.php" class="bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded-lg text-sm">Logout</a>
+                <a href="dashboard.php" class="px-4 py-2 rounded-lg bg-olive text-white hover:bg-olive-light transition-all duration-200">Dashboard</a>
+                <a href="my_requests.php" class="px-4 py-2 rounded-lg bg-olive text-white hover:bg-olive-light transition-all duration-200">My Requests</a>
             </div>
-        </div>
     </nav>
 
     <div class="max-w-3xl mx-auto px-4 py-8">
@@ -106,71 +164,114 @@ $request = $result->fetch_assoc();
             <!-- Header -->
             <div class="bg-olive text-white px-6 py-4 flex justify-between items-center">
                 <h2 class="text-xl font-bold">Request Details</h2>
-                <span class="status-badge status-<?php echo $request['status']; ?>">
-                    <?php echo ucfirst($request['status']); ?>
+                <span class="status-badge status-<?= $status ?>">
+                    <?= ucfirst($status) ?>
                 </span>
             </div>
 
             <!-- Content -->
             <div class="p-6">
-                <!-- Tracking Code Highlight -->
+                <!-- Transaction Code Highlight -->
                 <div class="bg-gray-50 rounded-lg p-4 mb-6 border border-gray-200">
-                    <p class="detail-label">Tracking Code</p>
-                    <p class="text-lg font-mono font-bold text-olive"><?php echo htmlspecialchars($request['tracking_code']); ?></p>
+                    <p class="detail-label">Transaction Code</p>
+                    <p class="transaction-code">
+                        <?php
+                        if (!empty($request['transaction_code'])) {
+                            echo htmlspecialchars($request['transaction_code']);
+                        } elseif (!empty($request['tracking_code'])) {
+                            echo htmlspecialchars($request['tracking_code']);
+                        } else {
+                            echo 'N/A';
+                        }
+                        ?>
+                    </p>
                 </div>
 
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                     <!-- Left Column -->
                     <div class="space-y-4">
                         <div>
-                            <p class="detail-label">Certificate Type</p>
-                            <p class="detail-value"><?php echo htmlspecialchars($request['certificate_type']); ?></p>
+                            <p class="detail-label">Document Type</p>
+                            <p class="detail-value">
+                                <?php
+                                if (!empty($request['appointment_type'])) {
+                                    echo htmlspecialchars($request['appointment_type']);
+                                } elseif (!empty($request['certificate_type'])) {
+                                    echo htmlspecialchars($request['certificate_type']);
+                                } else {
+                                    echo 'N/A';
+                                }
+                                ?>
+                            </p>
                         </div>
 
                         <div>
-                            <p class="detail-label">Purpose / Notes</p>
-                            <p class="detail-value whitespace-pre-line"><?php echo nl2br(htmlspecialchars($request['purpose'])); ?></p>
+                            <p class="detail-label">Notes / Purpose</p>
+                            <p class="detail-value whitespace-pre-line">
+                                <?php
+                                if (!empty($request['notes'])) {
+                                    echo nl2br(htmlspecialchars($request['notes']));
+                                } elseif (!empty($request['purpose'])) {
+                                    echo nl2br(htmlspecialchars($request['purpose']));
+                                } else {
+                                    echo '—';
+                                }
+                                ?>
+                            </p>
                         </div>
 
                         <div>
                             <p class="detail-label">Request Date</p>
-                            <p class="detail-value"><?php echo date('F j, Y \a\t g:i A', strtotime($request['request_date'])); ?></p>
+                            <p class="detail-value"><?= date('F j, Y \a\t g:i A', strtotime($request['created_at'] ?? 'now')) ?></p>
                         </div>
                     </div>
 
                     <!-- Right Column -->
                     <div class="space-y-4">
-                        <?php if ($request['approved_date']): ?>
                         <div>
-                            <p class="detail-label">Approved Date</p>
-                            <p class="detail-value"><?php echo date('F j, Y \a\t g:i A', strtotime($request['approved_date'])); ?></p>
+                            <p class="detail-label">Preferred Schedule</p>
+                            <p class="detail-value">
+                                <?php
+                                if (!empty($request['preferred_date'])) {
+                                    echo date('F j, Y', strtotime($request['preferred_date']));
+                                    if (!empty($request['preferred_time'])) {
+                                        echo ' at ' . date('g:i A', strtotime($request['preferred_time']));
+                                    }
+                                } else {
+                                    echo 'Not set';
+                                }
+                                ?>
+                            </p>
                         </div>
+
+                        <div>
+                            <p class="detail-label">Confirmed Schedule</p>
+                            <p class="detail-value">
+                                <?php
+                                if (!empty($request['appointment_date'])) {
+                                    echo date('F j, Y', strtotime($request['appointment_date']));
+                                    if (!empty($request['appointment_time'])) {
+                                        echo ' at ' . date('g:i A', strtotime($request['appointment_time']));
+                                    }
+                                } else {
+                                    echo '—';
+                                }
+                                ?>
+                            </p>
+                        </div>
+
+                        <?php if (!empty($request['remarks'])): ?>
+                            <div>
+                                <p class="detail-label">Staff Remarks</p>
+                                <p class="detail-value text-gray-700"><?= nl2br(htmlspecialchars($request['remarks'])) ?></p>
+                            </div>
                         <?php endif; ?>
 
-                        <?php if ($request['released_date']): ?>
-                        <div>
-                            <p class="detail-label">Released Date</p>
-                            <p class="detail-value"><?php echo date('F j, Y \a\t g:i A', strtotime($request['released_date'])); ?></p>
-                        </div>
-                        <?php endif; ?>
-
-                        <?php if ($request['remarks']): ?>
-                        <div>
-                            <p class="detail-label">Staff Remarks</p>
-                            <p class="detail-value text-gray-700"><?php echo nl2br(htmlspecialchars($request['remarks'])); ?></p>
-                        </div>
-                        <?php endif; ?>
-
-                        <!-- PDF Download -->
-                        <?php if (!empty($request['pdf_path'])): ?>
-                        <div class="pt-4">
-                            <a href="../<?php echo $request['pdf_path']; ?>" 
-                               class="bg-olive text-white px-4 py-2 rounded-lg hover:bg-olive-light inline-flex items-center gap-2"
-                               download>
-                                <i class="fas fa-file-pdf"></i>
-                                Download Certificate (PDF)
-                            </a>
-                        </div>
+                        <?php if (!empty($request['processed_at'])): ?>
+                            <div>
+                                <p class="detail-label">Processed Date</p>
+                                <p class="detail-value"><?= date('F j, Y \a\t g:i A', strtotime($request['processed_at'])) ?></p>
+                            </div>
                         <?php endif; ?>
                     </div>
                 </div>
@@ -179,4 +280,5 @@ $request = $result->fetch_assoc();
     </div>
 
 </body>
+
 </html>

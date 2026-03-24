@@ -9,17 +9,26 @@ if (session_status() === PHP_SESSION_NONE) {
 
 // Check if user is logged in and is staff
 if (!isset($_SESSION['user_id']) || $_SESSION['user_role'] != 'staff') {
-    header('Location: login.php');
+    header('Location: ../public/login.php');
     exit;
 }
 
 $conn = new mysqli(DB_HOST, DB_USER, DB_PASS, DB_NAME);
 
+// Get staff details for name display
+$stmt = $conn->prepare("SELECT u.*, s.position, s.department, s.employee_id 
+                        FROM users u 
+                        LEFT JOIN staff s ON u.id = s.user_id 
+                        WHERE u.id = ?");
+$stmt->bind_param("i", $_SESSION['user_id']);
+$stmt->execute();
+$staff = $stmt->get_result()->fetch_assoc();
+
 // Handle status filter
 $status_filter = isset($_GET['status']) ? $_GET['status'] : '';
 $search = isset($_GET['search']) ? $_GET['search'] : '';
 
-// Build query
+// Build query - FIXED: Use correct column names from blotter_reports table
 $query = "SELECT br.* 
           FROM blotter_reports br 
           WHERE 1=1";
@@ -29,7 +38,11 @@ if (!empty($status_filter)) {
 }
 
 if (!empty($search)) {
-    $query .= " AND (br.complainant_name LIKE '%$search%' OR br.respondent_name LIKE '%$search%' OR br.case_number LIKE '%$search%')";
+    $query .= " AND (br.complainant_name LIKE '%$search%' 
+                    OR br.respondent_name LIKE '%$search%' 
+                    OR br.case_number LIKE '%$search%'
+                    OR br.incident_type LIKE '%$search%'
+                    OR br.location LIKE '%$search%')";
 }
 
 $query .= " ORDER BY br.created_at DESC";
@@ -344,25 +357,54 @@ $dismissed_count = $conn->query("SELECT COUNT(*) as total FROM blotter_reports W
     <nav class="nav-gradient text-white shadow-lg sticky top-0 z-50">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="flex justify-between items-center h-16">
-                <div class="flex items-center space-x-3">
+                <!-- Logo and Brand (left side) - REMOVED "Staff Portal" -->
+                <div class="flex items-center space-x-2 lg:space-x-3">
                     <div class="bg-white p-1 rounded-full shadow-md">
                         <img src="../assets/images/logo.jpg" alt="Logo" class="w-10 h-10 rounded-full object-cover">
                     </div>
                     <span class="text-xl font-bold text-white">Barangay San Roque</span>
-                    <span class="bg-white/20 text-white text-xs px-3 py-1 rounded-full font-medium backdrop-blur-sm">Staff Portal</span>
                 </div>
 
-                <div class="hidden md:flex items-center space-x-6">
-                    <a href="dashboard.php" class="text-white/80 hover:text-white transition font-medium">Dashboard</a>
-                    <a href="appointments.php" class="text-white/80 hover:text-white transition font-medium">Appointments</a>
-                    <a href="blotter.php" class="text-white font-semibold border-b-2 border-white pb-1">Blotter</a>
-                    <a href="incidents.php" class="text-white/80 hover:text-white transition font-medium">Incidents</a>
-                    <a href="announcements.php" class="text-white/80 hover:text-white transition font-medium">Announcements</a>
-                    <a href="profile.php" class="text-white/80 hover:text-white transition font-medium">Profile</a>
+                <?php
+                // Tukuyin ang kasalukuyang page filename
+                $current_page = basename($_SERVER['PHP_SELF']);
+                ?>
+
+                <!-- Desktop Menu - CENTERED (COMPRESSED like resident) -->
+                <div class="hidden md:flex items-center justify-center flex-1 space-x-1 lg:space-x-2 xl:space-x-3">
+                    <a href="dashboard.php" class="px-1.5 lg:px-2 py-2 text-xs lg:text-sm font-medium whitespace-nowrap transition
+        <?php echo ($current_page == 'dashboard.php') ? 'text-white border-b-2 border-white' : 'text-white/90 hover:text-white'; ?>">
+                        Dashboard
+                    </a>
+                    <a href="appointments.php" class="px-1.5 lg:px-2 py-2 text-xs lg:text-sm font-medium whitespace-nowrap transition
+        <?php echo ($current_page == 'appointments.php') ? 'text-white border-b-2 border-white' : 'text-white/90 hover:text-white'; ?>">
+                        Appointments
+                    </a>
+                    <a href="blotter.php" class="px-1.5 lg:px-2 py-2 text-xs lg:text-sm font-medium whitespace-nowrap transition
+        <?php echo ($current_page == 'blotter.php') ? 'text-white border-b-2 border-white' : 'text-white/90 hover:text-white'; ?>">
+                        Blotter
+                    </a>
+                    <a href="incidents.php" class="px-1.5 lg:px-2 py-2 text-xs lg:text-sm font-medium whitespace-nowrap transition
+        <?php echo ($current_page == 'incidents.php') ? 'text-white border-b-2 border-white' : 'text-white/90 hover:text-white'; ?>">
+                        Incidents
+                    </a>
+                    <a href="announcements.php" class="px-1.5 lg:px-2 py-2 text-xs lg:text-sm font-medium whitespace-nowrap transition
+        <?php echo ($current_page == 'announcements.php') ? 'text-white border-b-2 border-white' : 'text-white/90 hover:text-white'; ?>">
+                        Announcements
+                    </a>
+                    <a href="profile.php" class="px-1.5 lg:px-2 py-2 text-xs lg:text-sm font-medium whitespace-nowrap transition
+        <?php echo ($current_page == 'profile.php') ? 'text-white border-b-2 border-white' : 'text-white/90 hover:text-white'; ?>">
+                        Profile
+                    </a>
                 </div>
 
+                <!-- User Menu (right side) - COMPACT: name and position only -->
                 <div class="flex items-center space-x-4">
-                    <a href="logout.php" class="bg-white/20 hover:bg-white/30 text-white px-4 py-2 rounded-lg transition text-sm font-medium backdrop-blur-sm flex items-center">
+                    <div class="hidden md:block text-right">
+                        <p class="text-sm font-bold text-white whitespace-nowrap"><?= htmlspecialchars($staff['first_name'] . ' ' . $staff['last_name']) ?></p>
+                        <p class="text-xs text-white/80 font-medium whitespace-nowrap"><?= htmlspecialchars($staff['position'] ?? 'Staff') ?></p>
+                    </div>
+                    <a href="logout.php" onclick="return confirm('Are you sure you want to logout?')" class="bg-white/20 hover:bg-white/30 text-white px-4 py-2 rounded-lg transition text-sm font-medium backdrop-blur-sm flex items-center">
                         <i class="fas fa-sign-out-alt mr-2"></i> Logout
                     </a>
                 </div>
@@ -382,7 +424,7 @@ $dismissed_count = $conn->query("SELECT COUNT(*) as total FROM blotter_reports W
         </div>
 
         <!-- Stats Cards -->
-        <div class="stats-grid">
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
             <div class="stats-card">
                 <p class="text-sm text-gray-500">Pending</p>
                 <p class="text-3xl font-bold text-primary-dark"><?php echo $pending_count['total']; ?></p>
@@ -407,7 +449,7 @@ $dismissed_count = $conn->query("SELECT COUNT(*) as total FROM blotter_reports W
                 <div class="flex-1 min-w-[250px]">
                     <label class="block text-sm font-medium text-gray-600 mb-1">Search</label>
                     <input type="text" name="search" value="<?php echo htmlspecialchars($search); ?>"
-                        placeholder="Search by case #, type, or complainant..." class="filter-input">
+                        placeholder="Search by case #, complainant, respondent..." class="filter-input">
                 </div>
                 <div class="w-64">
                     <label class="block text-sm font-medium text-gray-600 mb-1">Status</label>
@@ -432,8 +474,9 @@ $dismissed_count = $conn->query("SELECT COUNT(*) as total FROM blotter_reports W
                         <tr>
                             <th>Case #</th>
                             <th>Complainant</th>
-                            <th>Blotter</th>
-                            <th>Date/Time</th>
+                            <th>Respondent</th>
+                            <th>Incident Type</th>
+                            <th>Date</th>
                             <th>Location</th>
                             <th>Status</th>
                             <th>Actions</th>
@@ -445,15 +488,20 @@ $dismissed_count = $conn->query("SELECT COUNT(*) as total FROM blotter_reports W
                                 <tr>
                                     <td class="font-mono"><?php echo htmlspecialchars($row['case_number'] ?? 'N/A'); ?></td>
                                     <td>
-                                        <p class="font-medium"><?php echo htmlspecialchars($row['first_name'] . ' ' . $row['last_name']); ?></p>
-                                        <p class="text-xs text-gray-500"><?php echo htmlspecialchars($row['email']); ?></p>
+                                        <p class="font-medium"><?php echo htmlspecialchars($row['complainant_name'] ?? 'N/A'); ?></p>
                                     </td>
-                                    <td><?php echo htmlspecialchars($row['incident_type']); ?></td>
+                                    <td><?php echo htmlspecialchars($row['respondent_name'] ?? 'N/A'); ?></td>
+                                    <td><?php echo htmlspecialchars($row['incident_type'] ?? 'N/A'); ?></td>
                                     <td>
-                                        <?php echo date('M d, Y', strtotime($row['incident_date'])); ?>
-                                        <div class="text-xs text-gray-500"><?php echo date('h:i A', strtotime($row['incident_time'])); ?></div>
+                                        <?php 
+                                        if (!empty($row['incident_date'])) {
+                                            echo date('M d, Y', strtotime($row['incident_date']));
+                                        } else {
+                                            echo 'N/A';
+                                        }
+                                        ?>
                                     </td>
-                                    <td><?php echo htmlspecialchars($row['location']); ?></td>
+                                    <td><?php echo htmlspecialchars($row['location'] ?? 'N/A'); ?></td>
                                     <td>
                                         <span class="status-badge status-<?php echo $row['status']; ?>">
                                             <?php echo ucfirst($row['status']); ?>
@@ -469,13 +517,18 @@ $dismissed_count = $conn->query("SELECT COUNT(*) as total FROM blotter_reports W
                                                     <i class="fas fa-search"></i>
                                                 </a>
                                             <?php endif; ?>
+                                            <?php if ($row['status'] == 'investigating'): ?>
+                                                <a href="resolve_incident.php?id=<?php echo $row['id']; ?>" class="action-btn" title="Resolve">
+                                                    <i class="fas fa-check-circle"></i>
+                                                </a>
+                                            <?php endif; ?>
                                         </div>
                                     </td>
                                 </tr>
                             <?php endwhile; ?>
                         <?php else: ?>
                             <tr>
-                                <td colspan="7" class="text-center py-8 text-gray-500">No blotter reports found</td>
+                                <td colspan="8" class="text-center py-8 text-gray-500">No blotter reports found</td>
                             </tr>
                         <?php endif; ?>
                     </tbody>

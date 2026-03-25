@@ -9,7 +9,7 @@ if (session_status() === PHP_SESSION_NONE) {
 
 // Check if user is logged in and is staff
 if (!isset($_SESSION['user_id']) || $_SESSION['user_role'] != 'staff') {
-    header('Location: login.php');
+    header('Location: ../public/login.php');
     exit;
 }
 
@@ -22,12 +22,11 @@ if (!isset($_GET['id']) || empty($_GET['id'])) {
 $blotter_id = intval($_GET['id']);
 $conn = new mysqli(DB_HOST, DB_USER, DB_PASS, DB_NAME);
 
-// Get blotter details
-$query = "SELECT br.*, u.first_name, u.last_name, u.email, u.phone, u.address as complainant_address,
-                 staff.first_name as handled_by_first, staff.last_name as handled_by_last
+// Get blotter details - FIXED: removed handled_by column
+$query = "SELECT br.*, 
+          u.first_name, u.last_name, u.email, u.phone
           FROM blotter_reports br 
-          JOIN users u ON br.complainant_id = u.id 
-          LEFT JOIN users staff ON br.handled_by = staff.id
+          LEFT JOIN users u ON br.complainant_id = u.id 
           WHERE br.id = ?";
 $stmt = $conn->prepare($query);
 $stmt->bind_param("i", $blotter_id);
@@ -164,12 +163,13 @@ $blotter = $result->fetch_assoc();
                 </div>
                 <div class="hidden md:flex items-center space-x-6">
                     <a href="dashboard.php" class="text-white/80 hover:text-white">Dashboard</a>
-                    <a href="requests.php" class="text-white/80 hover:text-white">Requests</a>
+                    <a href="appointments.php" class="text-white/80 hover:text-white">Appointments</a>
                     <a href="blotter.php" class="text-white font-semibold border-b-2 border-white">Blotter</a>
+                    <a href="incidents.php" class="text-white/80 hover:text-white">Incidents</a>
                     <a href="announcements.php" class="text-white/80 hover:text-white">Announcements</a>
                     <a href="profile.php" class="text-white/80 hover:text-white">Profile</a>
                 </div>
-                <a href="logout.php" class="bg-white/20 hover:bg-white/30 text-white px-4 py-2 rounded-lg">Logout</a>
+                <a href="logout.php" onclick="return confirm('Logout?')" class="bg-white/20 hover:bg-white/30 text-white px-4 py-2 rounded-lg">Logout</a>
             </div>
         </div>
     </nav>
@@ -223,16 +223,19 @@ $blotter = $result->fetch_assoc();
                         </h3>
                         <div>
                             <div class="detail-label">Full Name</div>
-                            <div class="detail-value"><?= htmlspecialchars($blotter['first_name'] . ' ' . $blotter['last_name']) ?></div>
-
-                            <div class="detail-label">Email</div>
-                            <div class="detail-value"><?= htmlspecialchars($blotter['email']) ?></div>
-
-                            <div class="detail-label">Phone</div>
-                            <div class="detail-value"><?= htmlspecialchars($blotter['phone'] ?? 'N/A') ?></div>
+                            <div class="detail-value"><?= htmlspecialchars($blotter['complainant_name'] ?? $blotter['first_name'] . ' ' . $blotter['last_name']) ?></div>
 
                             <div class="detail-label">Address</div>
                             <div class="detail-value"><?= htmlspecialchars($blotter['complainant_address'] ?? 'N/A') ?></div>
+
+                            <div class="detail-label">Age</div>
+                            <div class="detail-value"><?= htmlspecialchars($blotter['complainant_age'] ?? 'N/A') ?></div>
+
+                            <div class="detail-label">Occupation</div>
+                            <div class="detail-value"><?= htmlspecialchars($blotter['complainant_occupation'] ?? 'N/A') ?></div>
+
+                            <div class="detail-label">Civil Status</div>
+                            <div class="detail-value"><?= htmlspecialchars($blotter['complainant_status'] ?? 'N/A') ?></div>
                         </div>
                     </div>
 
@@ -243,33 +246,33 @@ $blotter = $result->fetch_assoc();
                         </h3>
                         <div>
                             <div class="detail-label">Incident Type</div>
-                            <div class="detail-value"><?= htmlspecialchars($blotter['incident_type']) ?></div>
+                            <div class="detail-value"><?= htmlspecialchars($blotter['incident_type'] ?? 'N/A') ?></div>
 
-                            <div class="detail-label">Date & Time</div>
+                            <div class="detail-label">Date</div>
                             <div class="detail-value">
-                                <?= date('F j, Y', strtotime($blotter['incident_date'])) ?>
-                                <span class="text-gray-500">at</span>
-                                <?= date('g:i A', strtotime($blotter['incident_time'])) ?>
+                                <?= !empty($blotter['incident_date']) ? date('F j, Y', strtotime($blotter['incident_date'])) : 'N/A' ?>
                             </div>
 
                             <div class="detail-label">Location</div>
-                            <div class="detail-value"><?= htmlspecialchars($blotter['location']) ?></div>
+                            <div class="detail-value"><?= htmlspecialchars($blotter['location'] ?? 'N/A') ?></div>
                         </div>
                     </div>
                 </div>
 
                 <!-- Narrative -->
                 <div class="mt-6">
-                    <h3 class="font-semibold text-primary-dark mb-2">Incident Narrative</h3>
-                    <div class="bg-gray-50 p-4 rounded-lg">
-                        <p class="text-gray-700 whitespace-pre-line"><?= nl2br(htmlspecialchars($blotter['narrative'])) ?></p>
+                    <h3 class="font-semibold text-primary-dark mb-2">Incident Narrative / Remarks</h3>
+                    <div class="bg-gray-50 p-4 rounded-lg border border-green-700">
+                        <p class="text-gray-700 whitespace-pre-line"><?= nl2br(htmlspecialchars($blotter['remarks'] ?? $blotter['narrative'] ?? 'No narrative provided.')) ?></p>
                     </div>
                 </div>
 
                 <!-- Respondent Info (if any) -->
                 <?php if (!empty($blotter['respondent_name'])): ?>
                 <div class="mt-6">
-                    <h3 class="font-semibold text-primary-dark mb-2">Respondent Information</h3>
+                    <h3 class="font-semibold text-primary-dark mb-2 flex items-center">
+                        <i class="fas fa-user-secret mr-2"></i> Respondent / Suspect Information
+                    </h3>
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-4 bg-gray-50 p-4 rounded-lg">
                         <div>
                             <span class="detail-label">Name</span>
@@ -279,41 +282,39 @@ $blotter = $result->fetch_assoc();
                             <span class="detail-label">Address</span>
                             <div class="font-medium"><?= htmlspecialchars($blotter['respondent_address'] ?? 'N/A') ?></div>
                         </div>
+                        <div>
+                            <span class="detail-label">Age</span>
+                            <div class="font-medium"><?= htmlspecialchars($blotter['respondent_age'] ?? 'N/A') ?></div>
+                        </div>
+                        <div>
+                            <span class="detail-label">Occupation</span>
+                            <div class="font-medium"><?= htmlspecialchars($blotter['respondent_occupation'] ?? 'N/A') ?></div>
+                        </div>
                     </div>
                 </div>
                 <?php endif; ?>
 
-                <!-- Investigation/Resolution Notes -->
-                <?php if (!empty($blotter['resolution_notes'])): ?>
+                <!-- Action Taken & Recommendation -->
                 <div class="mt-6">
-                    <h3 class="font-semibold text-primary-dark mb-2">Resolution Notes</h3>
-                    <div class="bg-blue-50 p-4 rounded-lg">
-                        <p class="text-gray-700"><?= nl2br(htmlspecialchars($blotter['resolution_notes'])) ?></p>
-                        <?php if ($blotter['resolved_at']): ?>
-                            <p class="text-xs text-gray-500 mt-2">Resolved on: <?= date('F j, Y \a\t g:i A', strtotime($blotter['resolved_at'])) ?></p>
-                        <?php endif; ?>
-                        <?php if ($blotter['dismissed_at']): ?>
-                            <p class="text-xs text-gray-500 mt-2">Dismissed on: <?= date('F j, Y \a\t g:i A', strtotime($blotter['dismissed_at'])) ?></p>
-                        <?php endif; ?>
+                    <h3 class="font-semibold text-primary-dark mb-2">Action Taken</h3>
+                    <div class="bg-gray-50 p-4 rounded-lg">
+                        <p class="text-gray-700"><?= nl2br(htmlspecialchars($blotter['action_taken'] ?? 'No action recorded yet.')) ?></p>
                     </div>
                 </div>
-                <?php endif; ?>
 
-                <!-- Handled By -->
-                <?php if ($blotter['handled_by']): ?>
-                <div class="mt-4 text-sm text-gray-500">
-                    <i class="fas fa-user-shield mr-1"></i>
-                    Handled by: <?= htmlspecialchars($blotter['handled_by_first'] . ' ' . $blotter['handled_by_last']) ?>
+                <?php if (!empty($blotter['recommendation'])): ?>
+                <div class="mt-4">
+                    <h3 class="font-semibold text-primary-dark mb-2">Recommendation</h3>
+                    <div class="bg-blue-50 p-4 rounded-lg">
+                        <p class="text-gray-700"><?= nl2br(htmlspecialchars($blotter['recommendation'])) ?></p>
+                    </div>
                 </div>
                 <?php endif; ?>
 
                 <!-- Action Buttons -->
-                <div class="mt-8 flex gap-4">
-                    <a href="edit_blotter.php?id=<?= $blotter['id'] ?>" class="btn-edit">
-                        <i class="fas fa-edit"></i> Edit Blotter
-                    </a>
+                <div class="mt-8 flex flex-wrap gap-4">
                     <?php if ($blotter['status'] == 'pending'): ?>
-                        <a href="investigate_blotter.php?id=<?= $blotter['id'] ?>" class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700">
+                        <a href="investigate_blotter.php?id=<?= $blotter['id'] ?>" class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 inline-flex items-center gap-2">
                             <i class="fas fa-search"></i> Start Investigation
                         </a>
                     <?php endif; ?>

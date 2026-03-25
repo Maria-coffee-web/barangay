@@ -21,15 +21,37 @@ $success = '';
 $residents = $conn->query("SELECT id, first_name, last_name FROM users WHERE role = 'resident' ORDER BY first_name");
 
 if ($_SERVER['REQUEST_METHOD'] == 'POST') {
-    $complainant_id = intval($_POST['complainant_id']);
+    // Complainant details
+    $complainant_id = intval($_POST['complainant_id'] ?? 0);
+    $complainant_name = $conn->real_escape_string($_POST['complainant_name'] ?? '');
+    $complainant_address = $conn->real_escape_string($_POST['complainant_address'] ?? '');
+    $complainant_age = $conn->real_escape_string($_POST['complainant_age'] ?? '');
+    $complainant_occupation = $conn->real_escape_string($_POST['complainant_occupation'] ?? '');
+    $complainant_status = $conn->real_escape_string($_POST['complainant_status'] ?? '');
+    $recommendation = $conn->real_escape_string($_POST['recommendation'] ?? '');
+
+
+    // Incident details
     $incident_type = $conn->real_escape_string($_POST['incident_type']);
     $incident_date = $conn->real_escape_string($_POST['incident_date']);
     $incident_time = $conn->real_escape_string($_POST['incident_time']);
     $location = $conn->real_escape_string($_POST['location']);
-    $narrative = $conn->real_escape_string($_POST['narrative']);
-    $respondent_name = $conn->real_escape_string($_POST['respondent_name'] ?? '');
-    $respondent_address = $conn->real_escape_string($_POST['respondent_address'] ?? '');
-    $status = $conn->real_escape_string($_POST['status']); // Get status from form
+    $remarks = $conn->real_escape_string($_POST['narrative'] ?? ''); // Use remarks for narrative
+
+    // Respondent/Suspect details
+    $respondent_name = $conn->real_escape_string($_POST['suspect_name'] ?? '');
+    $respondent_address = $conn->real_escape_string($_POST['suspect_address'] ?? '');
+    $respondent_age = $conn->real_escape_string($_POST['suspect_age'] ?? '');
+    $respondent_occupation = $conn->real_escape_string($_POST['suspect_occupation'] ?? '');
+    $respondent_status = $conn->real_escape_string($_POST['suspect_status'] ?? '');
+
+    // Action and investigator
+    $action_taken = $conn->real_escape_string($_POST['action_taken'] ?? '');
+    $recommendation = $conn->real_escape_string($_POST['recommendation'] ?? '');
+    $investigator = $conn->real_escape_string($_POST['investigator'] ?? '');
+    $approved_by = $conn->real_escape_string($_POST['approved_by'] ?? '');
+
+    $status = $conn->real_escape_string($_POST['status']);
 
     // Generate case number
     $year = date('Y');
@@ -38,11 +60,17 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
     $case_number = "CASE-$year-$month-" . str_pad($case_count, 4, '0', STR_PAD_LEFT);
 
     $query = "INSERT INTO blotter_reports (
-    complainant_id, incident_type, incident_date, incident_time, location, 
-    narrative, respondent_name, respondent_address, case_number, status, created_at
+    complainant_id, complainant_name, complainant_address, complainant_age, complainant_occupation, complainant_status,
+    incident_date, incident_type, location, remarks,
+    respondent_name, respondent_address, respondent_age, respondent_occupation, respondent_status,
+    action_taken, recommendation, investigator, approved_by,
+    case_number, status, created_at
 ) VALUES (
-    '$complainant_id', '$incident_type', '$incident_date', '$incident_time', '$location',
-    '$narrative', '$respondent_name', '$respondent_address', '$case_number', '$status', NOW()
+    '$complainant_id', '$complainant_name', '$complainant_address', '$complainant_age', '$complainant_occupation', '$complainant_status',
+    '$incident_date', '$incident_type', '$location', '$remarks',
+    '$respondent_name', '$respondent_address', '$respondent_age', '$respondent_occupation', '$respondent_status',
+    '$action_taken', '$recommendation', '$investigator', '$approved_by',
+    '$case_number', '$status', NOW()
 )";
 
     if ($conn->query($query)) {
@@ -88,7 +116,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
         }
 
         .container {
-            max-width: 800px;
+            max-width: 1000px;
             margin: 0 auto;
             padding: 32px 16px;
         }
@@ -134,6 +162,20 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
             padding: 32px;
         }
 
+        .section-title {
+            font-size: 1rem;
+            font-weight: 700;
+            color: var(--primary-dark);
+            padding-bottom: 8px;
+            border-bottom: 2px solid var(--secondary);
+            margin-bottom: 20px;
+            margin-top: 20px;
+        }
+
+        .section-title:first-of-type {
+            margin-top: 0;
+        }
+
         .form-label {
             display: block;
             color: var(--text-dark);
@@ -165,6 +207,12 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
         .grid-2 {
             display: grid;
             grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+        }
+
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
             gap: 16px;
         }
 
@@ -223,9 +271,21 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
             margin-bottom: 24px;
         }
 
-        @media (max-width: 640px) {
-            .grid-2 {
+        .optional-text {
+            font-size: 0.7rem;
+            color: #9CA3AF;
+            margin-left: 4px;
+        }
+
+        @media (max-width: 768px) {
+
+            .grid-2,
+            .grid-3 {
                 grid-template-columns: 1fr;
+            }
+
+            .card-body {
+                padding: 20px;
             }
         }
     </style>
@@ -273,14 +333,51 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
                 <?php endif; ?>
 
                 <form method="POST">
+                    <!-- COMPLAINANT SECTION -->
+                    <div class="section-title">
+                        <i class="fas fa-user-circle mr-2"></i> COMPLAINANT / VICTIM
+                    </div>
+
                     <div class="mb-4">
-                        <label class="form-label">Complainant</label>
-                        <select name="complainant_id" required class="form-select">
-                            <option value="">Select Resident</option>
+                        <label class="form-label">Select Resident <span class="optional-text">(or manually fill details below)</span></label>
+                        <select name="complainant_id" class="form-select">
+                            <option value="0">-- Select from residents --</option>
                             <?php while ($row = $residents->fetch_assoc()): ?>
                                 <option value="<?= $row['id'] ?>"><?= $row['first_name'] . ' ' . $row['last_name'] ?></option>
                             <?php endwhile; ?>
                         </select>
+                    </div>
+
+                    <div class="grid-2 mb-4">
+                        <div>
+                            <label class="form-label">Name</label>
+                            <input type="text" name="complainant_name" class="form-input" placeholder="Full name">
+                        </div>
+                        <div>
+                            <label class="form-label">Address</label>
+                            <input type="text" name="complainant_address" class="form-input" placeholder="Complete address">
+                        </div>
+                    </div>
+
+                    <div class="grid-2 mb-4">
+                        <div>
+                            <label class="form-label">Age</label>
+                            <input type="text" name="complainant_age" class="form-input" placeholder="Age">
+                        </div>
+                        <div>
+                            <label class="form-label">Occupation</label>
+                            <input type="text" name="complainant_occupation" class="form-input" placeholder="Occupation">
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label">Status (Civil Status)</label>
+                        <input type="text" name="complainant_status" class="form-input" placeholder="Single, Married, Widowed, etc.">
+                    </div>
+
+                    <!-- INCIDENT DETAILS -->
+                    <div class="section-title">
+                        <i class="fas fa-info-circle mr-2"></i> INCIDENT DETAILS
                     </div>
 
                     <div class="grid-2 mb-4">
@@ -316,25 +413,74 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
                     </div>
 
                     <div class="mb-4">
-                        <label class="form-label">Narrative</label>
-                        <textarea name="narrative" rows="4" required class="form-textarea" placeholder="Describe the incident..."></textarea>
+                        <label class="form-label">Narrative / Statement</label>
+                        <textarea name="narrative" rows="4" required class="form-textarea" placeholder="Describe the incident in detail..."></textarea>
+                    </div>
+
+                    <!-- SUSPECT SECTION -->
+                    <div class="section-title">
+                        <i class="fas fa-user-secret mr-2"></i> SUBJECT / SUSPECT
                     </div>
 
                     <div class="grid-2 mb-4">
                         <div>
-                            <label class="form-label">Respondent Name</label>
-                            <input type="text" name="respondent_name" class="form-input" placeholder="Optional">
+                            <label class="form-label">Name</label>
+                            <input type="text" name="suspect_name" class="form-input" placeholder="Full name (if known)">
                         </div>
                         <div>
-                            <label class="form-label">Respondent Address</label>
-                            <input type="text" name="respondent_address" class="form-input" placeholder="Optional">
+                            <label class="form-label">Address</label>
+                            <input type="text" name="suspect_address" class="form-input" placeholder="Address">
                         </div>
                     </div>
 
-                    <button type="submit" class="btn-primary">
-                        <i class="fas fa-save"></i> Create Blotter Entry
-                    </button>
-                    <a href="blotter.php" class="btn-secondary ml-2">Cancel</a>
+                    <div class="grid-2 mb-4">
+                        <div>
+                            <label class="form-label">Age</label>
+                            <input type="text" name="suspect_age" class="form-input" placeholder="Age">
+                        </div>
+                        <div>
+                            <label class="form-label">Occupation</label>
+                            <input type="text" name="suspect_occupation" class="form-input" placeholder="Occupation">
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label">Status (Civil Status)</label>
+                        <input type="text" name="suspect_status" class="form-input" placeholder="Single, Married, Widowed, etc.">
+                    </div>
+
+                    <!-- OFFICIALS SECTION -->
+                    <div class="section-title">
+                        <i class="fas fa-gavel mr-2"></i> OFFICIALS & ACTIONS
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label">Action Taken</label>
+                        <textarea name="action_taken" rows="2" class="form-textarea" placeholder="e.g., Summoned both parties, Recorded statements, etc."></textarea>
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label">Recommendation <span class="optional-text">(optional)</span></label>
+                        <textarea name="recommendation" rows="2" class="form-textarea" placeholder="e.g., File case, Mediation, Refer to court, etc."></textarea>
+                    </div>
+
+                    <div class="grid-2 mb-4">
+                        <div>
+                            <label class="form-label">Investigator</label>
+                            <input type="text" name="investigator" class="form-input" placeholder="Name of investigator">
+                        </div>
+                        <div>
+                            <label class="form-label">Approved By</label>
+                            <input type="text" name="approved_by" class="form-input" placeholder="Name of approving officer">
+                        </div>
+                    </div>
+
+                    <div class="flex gap-3 mt-6">
+                        <button type="submit" class="btn-primary">
+                            <i class="fas fa-save"></i> Create Blotter Entry
+                        </button>
+                        <a href="blotter.php" class="btn-secondary">Cancel</a>
+                    </div>
                 </form>
             </div>
         </div>

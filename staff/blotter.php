@@ -34,7 +34,12 @@ $query = "SELECT br.*
           WHERE 1=1";
 
 if (!empty($status_filter)) {
-    $query .= " AND br.status = '$status_filter'";
+    // Convert display status to database status
+    $db_status = $status_filter;
+    if ($status_filter == 'for follow up') {
+        $db_status = 'for_followup';
+    }
+    $query .= " AND br.status = '$db_status'";
 }
 
 if (!empty($search)) {
@@ -50,6 +55,7 @@ $incidents = $conn->query($query);
 
 // Get counts for stats
 $pending_count = $conn->query("SELECT COUNT(*) as total FROM blotter_reports WHERE status = 'pending'")->fetch_assoc();
+$for_followup_count = $conn->query("SELECT COUNT(*) as total FROM blotter_reports WHERE status = 'for_followup'")->fetch_assoc();
 $investigating_count = $conn->query("SELECT COUNT(*) as total FROM blotter_reports WHERE status = 'investigating'")->fetch_assoc();
 $resolved_count = $conn->query("SELECT COUNT(*) as total FROM blotter_reports WHERE status = 'resolved'")->fetch_assoc();
 $dismissed_count = $conn->query("SELECT COUNT(*) as total FROM blotter_reports WHERE status = 'dismissed'")->fetch_assoc();
@@ -169,7 +175,7 @@ $dismissed_count = $conn->query("SELECT COUNT(*) as total FROM blotter_reports W
             transform: translateY(-2px);
         }
 
-        /* ========== RESPONSIVE TABLE - AUTO-FIT SA LAHAT NG GADGET ========== */
+        /* ========== RESPONSIVE TABLE ========== */
         .table-container {
             background: white;
             border-radius: 20px;
@@ -221,6 +227,7 @@ $dismissed_count = $conn->query("SELECT COUNT(*) as total FROM blotter_reports W
         }
 
         .status-pending { background: #FEF3C7; color: #92400E; }
+        .status-for_followup { background: #FEF9C3; color: #854D0E; }
         .status-investigating { background: #DBEAFE; color: #1E40AF; }
         .status-resolved { background: #D1FAE5; color: #065F46; }
         .status-dismissed { background: #FEE2E2; color: #991B1B; }
@@ -269,63 +276,26 @@ $dismissed_count = $conn->query("SELECT COUNT(*) as total FROM blotter_reports W
             transform: translateY(-2px);
         }
 
-        /* ========== RESPONSIVE DESIGN - AUTO-FIT SA KAHIT ANONG GADGET ========== */
+        /* Responsive */
         @media (max-width: 1024px) {
-            th, td {
-                padding: 0.6rem 0.6rem;
-            }
-            th {
-                font-size: 0.7rem;
-            }
-            td {
-                font-size: 0.8rem;
-            }
+            th, td { padding: 0.6rem 0.6rem; }
+            th { font-size: 0.7rem; }
+            td { font-size: 0.8rem; }
         }
 
         @media (max-width: 768px) {
-            .page-header {
-                flex-direction: column;
-                gap: 16px;
-                align-items: flex-start;
-            }
-            
-            .page-header h1 {
-                font-size: 1.5rem;
-            }
-            
-            th {
-                font-size: 0.65rem;
-                padding: 0.5rem;
-            }
-            
-            td {
-                padding: 0.5rem;
-                font-size: 0.75rem;
-            }
+            .page-header { flex-direction: column; gap: 16px; align-items: flex-start; }
+            .page-header h1 { font-size: 1.5rem; }
+            th { font-size: 0.65rem; padding: 0.5rem; }
+            td { padding: 0.5rem; font-size: 0.75rem; }
         }
 
         @media (max-width: 640px) {
-            .stats-card {
-                padding: 1rem;
-            }
-            
-            .stats-card p.text-3xl {
-                font-size: 1.5rem;
-            }
-            
-            .filter-card form {
-                flex-direction: column;
-            }
-            
-            .filter-card .flex-1,
-            .filter-card .w-56 {
-                width: 100%;
-            }
-            
-            /* Allow table to scroll horizontally on very small screens */
-            .table-container {
-                overflow-x: auto;
-            }
+            .stats-card { padding: 1rem; }
+            .stats-card p.text-3xl { font-size: 1.5rem; }
+            .filter-card form { flex-direction: column; }
+            .filter-card .flex-1, .filter-card .w-56 { width: 100%; }
+            .table-container { overflow-x: auto; }
         }
     </style>
 </head>
@@ -392,11 +362,15 @@ $dismissed_count = $conn->query("SELECT COUNT(*) as total FROM blotter_reports W
             </a>
         </div>
 
-        <!-- Stats Cards - CLICKABLE: auto-filter kapag na-click -->
-        <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+        <!-- Stats Cards - 5 cards for all statuses -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-5 gap-6 mb-8">
             <a href="?status=pending" class="stats-card <?php echo $status_filter == 'pending' ? 'active' : ''; ?>">
                 <p class="text-sm text-gray-500">Pending</p>
                 <p class="text-3xl font-bold text-primary-dark"><?php echo $pending_count['total']; ?></p>
+            </a>
+            <a href="?status=for follow up" class="stats-card <?php echo $status_filter == 'for follow up' ? 'active' : ''; ?>">
+                <p class="text-sm text-gray-500">For Follow Up</p>
+                <p class="text-3xl font-bold text-primary-dark"><?php echo $for_followup_count['total']; ?></p>
             </a>
             <a href="?status=investigating" class="stats-card <?php echo $status_filter == 'investigating' ? 'active' : ''; ?>">
                 <p class="text-sm text-gray-500">Investigating</p>
@@ -425,6 +399,7 @@ $dismissed_count = $conn->query("SELECT COUNT(*) as total FROM blotter_reports W
                     <select name="status" class="filter-select" onchange="this.form.submit()">
                         <option value="">All</option>
                         <option value="pending" <?php echo $status_filter == 'pending' ? 'selected' : ''; ?>>Pending</option>
+                        <option value="for follow up" <?php echo $status_filter == 'for follow up' ? 'selected' : ''; ?>>For Follow Up</option>
                         <option value="investigating" <?php echo $status_filter == 'investigating' ? 'selected' : ''; ?>>Investigating</option>
                         <option value="resolved" <?php echo $status_filter == 'resolved' ? 'selected' : ''; ?>>Resolved</option>
                         <option value="dismissed" <?php echo $status_filter == 'dismissed' ? 'selected' : ''; ?>>Dismissed</option>
@@ -433,7 +408,7 @@ $dismissed_count = $conn->query("SELECT COUNT(*) as total FROM blotter_reports W
             </form>
         </div>
 
-        <!-- Blotter Table - RESPONSIVE AUTO-FIT -->
+        <!-- Blotter Table -->
         <div class="table-container">
             <div class="overflow-x-auto">
                  <table>
@@ -460,8 +435,16 @@ $dismissed_count = $conn->query("SELECT COUNT(*) as total FROM blotter_reports W
                                     <td><?php echo !empty($row['incident_date']) ? date('M d, Y', strtotime($row['incident_date'])) : 'N/A'; ?></td>
                                     <td><?php echo htmlspecialchars($row['location'] ?? 'N/A'); ?></td>
                                     <td>
-                                        <span class="status-badge status-<?php echo $row['status']; ?>">
-                                            <?php echo ucfirst($row['status']); ?>
+                                        <?php
+                                        $status_display = $row['status'];
+                                        $status_class = $status_display;
+                                        if ($status_display == 'for_followup') {
+                                            $status_display = 'For Follow Up';
+                                            $status_class = 'for_followup';
+                                        }
+                                        ?>
+                                        <span class="status-badge status-<?= $status_class ?>">
+                                            <?= ucfirst($status_display) ?>
                                         </span>
                                     </td>
                                     <td>
@@ -469,11 +452,6 @@ $dismissed_count = $conn->query("SELECT COUNT(*) as total FROM blotter_reports W
                                             <a href="view_blotter.php?id=<?php echo $row['id']; ?>" class="action-btn" title="View">
                                                 <i class="fas fa-eye"></i>
                                             </a>
-                                            <?php if ($row['status'] == 'investigating'): ?>
-                                                <a href="resolve_incident.php?id=<?php echo $row['id']; ?>" class="action-btn" title="Resolve">
-                                                    <i class="fas fa-check-circle"></i>
-                                                </a>
-                                            <?php endif; ?>
                                         </div>
                                     </td>
                                 </tr>

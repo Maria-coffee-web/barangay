@@ -17,6 +17,20 @@ $conn = new mysqli(DB_HOST, DB_USER, DB_PASS, DB_NAME);
 $error = '';
 $success = '';
 
+// Store form data in session for persistence (para hindi mawala pag refresh)
+if ($_SERVER['REQUEST_METHOD'] == 'POST') {
+    // Save all POST data to session
+    $_SESSION['blotter_form_data'] = $_POST;
+} elseif (isset($_SESSION['blotter_form_data'])) {
+    // If there's existing form data in session, restore it
+    $_POST = $_SESSION['blotter_form_data'];
+}
+
+// Clear session data after successful submission
+if (isset($_SESSION['blotter_form_data']) && !empty($success)) {
+    unset($_SESSION['blotter_form_data']);
+}
+
 // Get residents for dropdown
 $residents = $conn->query("SELECT id, first_name, last_name FROM users WHERE role = 'resident' ORDER BY first_name");
 
@@ -28,15 +42,13 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
     $complainant_age = $conn->real_escape_string($_POST['complainant_age'] ?? '');
     $complainant_occupation = $conn->real_escape_string($_POST['complainant_occupation'] ?? '');
     $complainant_status = $conn->real_escape_string($_POST['complainant_status'] ?? '');
-    $recommendation = $conn->real_escape_string($_POST['recommendation'] ?? '');
-
 
     // Incident details
-    $incident_type = $conn->real_escape_string($_POST['incident_type']);
-    $incident_date = $conn->real_escape_string($_POST['incident_date']);
-    $incident_time = $conn->real_escape_string($_POST['incident_time']);
-    $location = $conn->real_escape_string($_POST['location']);
-    $remarks = $conn->real_escape_string($_POST['narrative'] ?? ''); // Use remarks for narrative
+    $incident_type = $conn->real_escape_string($_POST['incident_type'] ?? '');
+    $incident_date = $conn->real_escape_string($_POST['incident_date'] ?? '');
+    $incident_time = $conn->real_escape_string($_POST['incident_time'] ?? '');
+    $location = $conn->real_escape_string($_POST['location'] ?? '');
+    $remarks = $conn->real_escape_string($_POST['narrative'] ?? '');
 
     // Respondent/Suspect details
     $respondent_name = $conn->real_escape_string($_POST['suspect_name'] ?? '');
@@ -51,7 +63,8 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
     $investigator = $conn->real_escape_string($_POST['investigator'] ?? '');
     $approved_by = $conn->real_escape_string($_POST['approved_by'] ?? '');
 
-    $status = $conn->real_escape_string($_POST['status']);
+    // Default status for new blotter is 'pending'
+    $status = 'pending';
 
     // Generate case number
     $year = date('Y');
@@ -60,24 +73,31 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
     $case_number = "CASE-$year-$month-" . str_pad($case_count, 4, '0', STR_PAD_LEFT);
 
     $query = "INSERT INTO blotter_reports (
-    complainant_id, complainant_name, complainant_address, complainant_age, complainant_occupation, complainant_status,
-    incident_date, incident_type, location, remarks,
-    respondent_name, respondent_address, respondent_age, respondent_occupation, respondent_status,
-    action_taken, recommendation, investigator, approved_by,
-    case_number, status, created_at
-) VALUES (
-    '$complainant_id', '$complainant_name', '$complainant_address', '$complainant_age', '$complainant_occupation', '$complainant_status',
-    '$incident_date', '$incident_type', '$location', '$remarks',
-    '$respondent_name', '$respondent_address', '$respondent_age', '$respondent_occupation', '$respondent_status',
-    '$action_taken', '$recommendation', '$investigator', '$approved_by',
-    '$case_number', '$status', NOW()
-)";
+        complainant_id, complainant_name, complainant_address, complainant_age, complainant_occupation, complainant_status,
+        incident_date, incident_type, location, remarks,
+        respondent_name, respondent_address, respondent_age, respondent_occupation, respondent_status,
+        action_taken, recommendation, investigator, approved_by,
+        case_number, status, created_at
+    ) VALUES (
+        '$complainant_id', '$complainant_name', '$complainant_address', '$complainant_age', '$complainant_occupation', '$complainant_status',
+        '$incident_date', '$incident_type', '$location', '$remarks',
+        '$respondent_name', '$respondent_address', '$respondent_age', '$respondent_occupation', '$respondent_status',
+        '$action_taken', '$recommendation', '$investigator', '$approved_by',
+        '$case_number', '$status', NOW()
+    )";
 
     if ($conn->query($query)) {
         $success = "Blotter report created successfully! Case number: $case_number";
+        // Clear session data on success
+        unset($_SESSION['blotter_form_data']);
     } else {
         $error = "Failed to create blotter report: " . $conn->error;
     }
+}
+
+// Helper function to preserve form values
+function old($field, $default = '') {
+    return isset($_POST[$field]) ? htmlspecialchars($_POST[$field]) : $default;
 }
 ?>
 <!DOCTYPE html>
@@ -278,12 +298,10 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
         }
 
         @media (max-width: 768px) {
-
             .grid-2,
             .grid-3 {
                 grid-template-columns: 1fr;
             }
-
             .card-body {
                 padding: 20px;
             }
@@ -343,7 +361,9 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
                         <select name="complainant_id" class="form-select">
                             <option value="0">-- Select from residents --</option>
                             <?php while ($row = $residents->fetch_assoc()): ?>
-                                <option value="<?= $row['id'] ?>"><?= $row['first_name'] . ' ' . $row['last_name'] ?></option>
+                                <option value="<?= $row['id'] ?>" <?= old('complainant_id') == $row['id'] ? 'selected' : '' ?>>
+                                    <?= $row['first_name'] . ' ' . $row['last_name'] ?>
+                                </option>
                             <?php endwhile; ?>
                         </select>
                     </div>
@@ -351,28 +371,28 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
                     <div class="grid-2 mb-4">
                         <div>
                             <label class="form-label">Name</label>
-                            <input type="text" name="complainant_name" class="form-input" placeholder="Full name">
+                            <input type="text" name="complainant_name" class="form-input" placeholder="Full name" value="<?= old('complainant_name') ?>">
                         </div>
                         <div>
                             <label class="form-label">Address</label>
-                            <input type="text" name="complainant_address" class="form-input" placeholder="Complete address">
+                            <input type="text" name="complainant_address" class="form-input" placeholder="Complete address" value="<?= old('complainant_address') ?>">
                         </div>
                     </div>
 
                     <div class="grid-2 mb-4">
                         <div>
                             <label class="form-label">Age</label>
-                            <input type="text" name="complainant_age" class="form-input" placeholder="Age">
+                            <input type="text" name="complainant_age" class="form-input" placeholder="Age" value="<?= old('complainant_age') ?>">
                         </div>
                         <div>
                             <label class="form-label">Occupation</label>
-                            <input type="text" name="complainant_occupation" class="form-input" placeholder="Occupation">
+                            <input type="text" name="complainant_occupation" class="form-input" placeholder="Occupation" value="<?= old('complainant_occupation') ?>">
                         </div>
                     </div>
 
                     <div class="mb-4">
                         <label class="form-label">Status (Civil Status)</label>
-                        <input type="text" name="complainant_status" class="form-input" placeholder="Single, Married, Widowed, etc.">
+                        <input type="text" name="complainant_status" class="form-input" placeholder="Single, Married, Widowed, etc." value="<?= old('complainant_status') ?>">
                     </div>
 
                     <!-- INCIDENT DETAILS -->
@@ -380,41 +400,31 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
                         <i class="fas fa-info-circle mr-2"></i> INCIDENT DETAILS
                     </div>
 
-                    <div class="grid-2 mb-4">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
                         <div>
                             <label class="form-label">Incident Type</label>
-                            <input type="text" name="incident_type" required class="form-input" placeholder="e.g., Theft, Physical Injury">
+                            <input type="text" name="incident_type" required class="form-input" placeholder="e.g., Theft, Physical Injury" value="<?= old('incident_type') ?>">
                         </div>
                         <div>
-                            <label class="form-label">Status</label>
-                            <select name="status" required class="form-select">
-                                <option value="pending">Pending</option>
-                                <option value="investigating">Investigating</option>
-                                <option value="resolved">Resolved</option>
-                                <option value="dismissed">Dismissed</option>
-                            </select>
+                            <label class="form-label">Location</label>
+                            <input type="text" name="location" required class="form-input" placeholder="Specific location" value="<?= old('location') ?>">
                         </div>
                     </div>
 
-                    <div class="grid-2 mb-4">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
                         <div>
                             <label class="form-label">Date</label>
-                            <input type="date" name="incident_date" required class="form-input" value="<?= date('Y-m-d') ?>">
+                            <input type="date" name="incident_date" required class="form-input" value="<?= old('incident_date', date('Y-m-d')) ?>">
                         </div>
                         <div>
                             <label class="form-label">Time</label>
-                            <input type="time" name="incident_time" required class="form-input" value="<?= date('H:i') ?>">
+                            <input type="time" name="incident_time" required class="form-input" value="<?= old('incident_time', date('H:i')) ?>">
                         </div>
-                    </div>
-
-                    <div class="mb-4">
-                        <label class="form-label">Location</label>
-                        <input type="text" name="location" required class="form-input" placeholder="Specific location">
                     </div>
 
                     <div class="mb-4">
                         <label class="form-label">Narrative / Statement</label>
-                        <textarea name="narrative" rows="4" required class="form-textarea" placeholder="Describe the incident in detail..."></textarea>
+                        <textarea name="narrative" rows="4" required class="form-textarea" placeholder="Describe the incident in detail..."><?= old('narrative') ?></textarea>
                     </div>
 
                     <!-- SUSPECT SECTION -->
@@ -425,28 +435,28 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
                     <div class="grid-2 mb-4">
                         <div>
                             <label class="form-label">Name</label>
-                            <input type="text" name="suspect_name" class="form-input" placeholder="Full name (if known)">
+                            <input type="text" name="suspect_name" class="form-input" placeholder="Full name (if known)" value="<?= old('suspect_name') ?>">
                         </div>
                         <div>
                             <label class="form-label">Address</label>
-                            <input type="text" name="suspect_address" class="form-input" placeholder="Address">
+                            <input type="text" name="suspect_address" class="form-input" placeholder="Address" value="<?= old('suspect_address') ?>">
                         </div>
                     </div>
 
                     <div class="grid-2 mb-4">
                         <div>
                             <label class="form-label">Age</label>
-                            <input type="text" name="suspect_age" class="form-input" placeholder="Age">
+                            <input type="text" name="suspect_age" class="form-input" placeholder="Age" value="<?= old('suspect_age') ?>">
                         </div>
                         <div>
                             <label class="form-label">Occupation</label>
-                            <input type="text" name="suspect_occupation" class="form-input" placeholder="Occupation">
+                            <input type="text" name="suspect_occupation" class="form-input" placeholder="Occupation" value="<?= old('suspect_occupation') ?>">
                         </div>
                     </div>
 
                     <div class="mb-4">
                         <label class="form-label">Status (Civil Status)</label>
-                        <input type="text" name="suspect_status" class="form-input" placeholder="Single, Married, Widowed, etc.">
+                        <input type="text" name="suspect_status" class="form-input" placeholder="Single, Married, Widowed, etc." value="<?= old('suspect_status') ?>">
                     </div>
 
                     <!-- OFFICIALS SECTION -->
@@ -456,22 +466,22 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
 
                     <div class="mb-4">
                         <label class="form-label">Action Taken</label>
-                        <textarea name="action_taken" rows="2" class="form-textarea" placeholder="e.g., Summoned both parties, Recorded statements, etc."></textarea>
+                        <textarea name="action_taken" rows="2" class="form-textarea" placeholder="e.g., Summoned both parties, Recorded statements, etc."><?= old('action_taken') ?></textarea>
                     </div>
 
                     <div class="mb-4">
                         <label class="form-label">Recommendation <span class="optional-text">(optional)</span></label>
-                        <textarea name="recommendation" rows="2" class="form-textarea" placeholder="e.g., File case, Mediation, Refer to court, etc."></textarea>
+                        <textarea name="recommendation" rows="2" class="form-textarea" placeholder="e.g., File case, Mediation, Refer to court, etc."><?= old('recommendation') ?></textarea>
                     </div>
 
                     <div class="grid-2 mb-4">
                         <div>
                             <label class="form-label">Investigator</label>
-                            <input type="text" name="investigator" class="form-input" placeholder="Name of investigator">
+                            <input type="text" name="investigator" class="form-input" placeholder="Name of investigator" value="<?= old('investigator') ?>">
                         </div>
                         <div>
                             <label class="form-label">Approved By</label>
-                            <input type="text" name="approved_by" class="form-input" placeholder="Name of approving officer">
+                            <input type="text" name="approved_by" class="form-input" placeholder="Name of approving officer" value="<?= old('approved_by') ?>">
                         </div>
                     </div>
 

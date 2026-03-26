@@ -54,29 +54,31 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
     $action_taken = $conn->real_escape_string($_POST['action_taken'] ?? '');
     $remarks = $conn->real_escape_string($_POST['remarks'] ?? '');
     $noted_by = $conn->real_escape_string($_POST['noted_by'] ?? '');
-    
+
+    // Get selected status from dropdown
+    $selected_status = $conn->real_escape_string($_POST['case_status'] ?? 'investigating');
+
     $current_datetime = date('Y-m-d H:i:s');
-    
+
     $update_query = "UPDATE blotter_reports SET 
-              status = 'investigating',
-              investigator = '$investigating_officer',
-              action_taken = CONCAT(IFNULL(action_taken,''), '\n[$current_datetime] Action Taken: $action_taken'),
-              remarks = CONCAT(IFNULL(remarks,''), '\n\n[$current_datetime] Investigation Notes: $investigation_notes\nAmicable Settlement: $amicable_settlement\nRemarks: $remarks'),
-              approved_by = '$noted_by'
-              WHERE id = ?";
+          status = '$selected_status',
+          investigator = '$investigating_officer',
+          action_taken = CONCAT(IFNULL(action_taken,''), '\n[$current_datetime] Action Taken: $action_taken'),
+          remarks = CONCAT(IFNULL(remarks,''), '\n\n[$current_datetime] Investigation Notes: $investigation_notes\nAmicable Settlement: $amicable_settlement\nRemarks: $remarks'),
+          approved_by = '$noted_by'
+          WHERE id = $blotter_id";
     
-    $stmt = $conn->prepare($update_query);
-    $stmt->bind_param("i", $blotter_id);
-    
-    if ($stmt->execute()) {
-        $success = "Investigation started successfully!";
+    // ✅ EXECUTE THE QUERY
+    if ($conn->query($update_query)) {
+        $success = "Investigation saved successfully! Case status: " . ucfirst($selected_status);
     } else {
-        $error = "Failed to start investigation: " . $conn->error;
+        $error = "Failed to save investigation: " . $conn->error;
     }
 }
 ?>
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -85,8 +87,10 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
     <style>
-        * { font-family: 'Inter', sans-serif; }
-        
+        * {
+            font-family: 'Inter', sans-serif;
+        }
+
         :root {
             --primary-dark: #144425;
             --primary: #46953D;
@@ -97,7 +101,9 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
             --gray-soft: #E2E8F0;
         }
 
-        body { background: var(--bg-light); }
+        body {
+            background: var(--bg-light);
+        }
 
         .nav-gradient {
             background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary) 100%);
@@ -137,7 +143,8 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
         }
 
         .form-input,
-        .form-textarea {
+        .form-textarea,
+        .form-select {
             width: 100%;
             padding: 0.75rem 1rem;
             border: 2px solid var(--gray-soft);
@@ -145,11 +152,21 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
             transition: all 0.2s;
             background: white;
         }
+
         .form-input:focus,
-        .form-textarea:focus {
+        .form-textarea:focus,
+        .form-select:focus {
             outline: none;
             border-color: var(--primary);
             box-shadow: 0 0 0 4px rgba(70, 149, 61, 0.1);
+        }
+
+        .form-select {
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20' stroke='%236B7280'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3E%3C/svg%3E");
+            background-position: right 1rem center;
+            background-repeat: no-repeat;
+            background-size: 1.5rem;
         }
 
         .btn-start {
@@ -162,6 +179,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
             font-weight: 600;
             transition: all 0.3s;
         }
+
         .btn-start:hover {
             background: var(--primary-dark);
             transform: translateY(-2px);
@@ -187,6 +205,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
             font-weight: 600;
             transition: all 0.3s;
         }
+
         .btn-view-case:hover {
             background: var(--secondary);
             transform: translateY(-2px);
@@ -208,11 +227,26 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
             padding-bottom: 0.25rem;
             border-bottom: 2px solid var(--secondary);
         }
+
         .section-title:first-of-type {
             margin-top: 0;
         }
+
+        .status-select-group {
+            background: #f0fdf4;
+            border: 1px solid #bbf7d0;
+            border-radius: 12px;
+            padding: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .status-select-group label {
+            font-weight: 600;
+            color: var(--primary-dark);
+        }
     </style>
 </head>
+
 <body>
     <nav class="nav-gradient text-white shadow-lg sticky top-0 z-50">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -257,77 +291,90 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
                         </div>
                     </div>
                 <?php endif; ?>
-                
+
                 <?php if ($error): ?>
                     <div class="bg-red-100 border border-red-400 text-red-700 p-4 rounded-lg mb-4"><?= $error ?></div>
                 <?php endif; ?>
 
                 <?php if (!$success): ?>
-                <div class="mb-6 p-4 bg-yellow-50 rounded-lg border border-yellow-200">
-                    <p class="text-sm text-yellow-800">
-                        <i class="fas fa-info-circle mr-2"></i>
-                        You are starting investigation for case: <strong><?= htmlspecialchars($blotter['case_number']) ?></strong>
-                    </p>
-                    <div class="text-sm text-gray-600 mt-3 space-y-1">
-                        <p><span class="font-medium">Complainant:</span> <?= htmlspecialchars($blotter['first_name'] . ' ' . $blotter['last_name'] ?? 'N/A') ?></p>
-                        <p><span class="font-medium">Incident Type:</span> <?= htmlspecialchars($blotter['incident_type'] ?? 'N/A') ?></p>
-                        <p><span class="font-medium">Location:</span> <?= htmlspecialchars($blotter['location'] ?? 'N/A') ?></p>
-                        <p><span class="font-medium">Date:</span> <?= !empty($blotter['incident_date']) ? date('M d, Y', strtotime($blotter['incident_date'])) : 'N/A' ?></p>
-                    </div>
-                </div>
-
-                <form method="POST">
-                    <!-- Investigation Notes -->
-                    <div class="mb-5">
-                        <label class="form-label">Investigation Notes</label>
-                        <textarea name="investigation_notes" rows="5" required class="form-textarea" 
-                                  placeholder="Enter initial investigation notes, findings, statements, etc."></textarea>
+                    <div class="mb-6 p-4 bg-yellow-50 rounded-lg border border-yellow-200">
+                        <p class="text-sm text-yellow-800">
+                            <i class="fas fa-info-circle mr-2"></i>
+                            You are starting investigation for case: <strong><?= htmlspecialchars($blotter['case_number']) ?></strong>
+                        </p>
+                        <div class="text-sm text-gray-600 mt-3 space-y-1">
+                            <p><span class="font-medium">Complainant:</span> <?= htmlspecialchars($blotter['first_name'] . ' ' . $blotter['last_name'] ?? 'N/A') ?></p>
+                            <p><span class="font-medium">Incident Type:</span> <?= htmlspecialchars($blotter['incident_type'] ?? 'N/A') ?></p>
+                            <p><span class="font-medium">Location:</span> <?= htmlspecialchars($blotter['location'] ?? 'N/A') ?></p>
+                            <p><span class="font-medium">Date:</span> <?= !empty($blotter['incident_date']) ? date('M d, Y', strtotime($blotter['incident_date'])) : 'N/A' ?></p>
+                        </div>
                     </div>
 
-                    <!-- INVESTIGATING OFFICER (MANUAL TYPE) -->
-                    <div class="mb-5">
-                        <label class="form-label">Investigating Officer</label>
-                        <input type="text" name="investigating_officer" class="form-input" 
-                               value="<?= htmlspecialchars($current_staff_name) ?>"
-                               placeholder="Enter name of investigating officer">
-                    </div>
+                    <form method="POST">
+                        <!-- Investigation Notes -->
+                        <div class="mb-5">
+                            <label class="form-label">Investigation Notes</label>
+                            <textarea name="investigation_notes" rows="5" required class="form-textarea"
+                                placeholder="Enter initial investigation notes, findings, statements, etc."></textarea>
+                        </div>
 
-                    <!-- AMICABLE SETTLEMENT -->
-                    <div class="mb-5">
-                        <label class="form-label">Amicable Settlement</label>
-                        <textarea name="amicable_settlement" rows="3" class="form-textarea" 
-                                  placeholder="Enter any amicable settlement or agreement between parties..."></textarea>
-                    </div>
+                        <!-- INVESTIGATING OFFICER -->
+                        <div class="mb-5">
+                            <label class="form-label">Investigating Officer</label>
+                            <input type="text" name="investigating_officer" class="form-input"
+                                value="<?= htmlspecialchars($current_staff_name) ?>"
+                                placeholder="Enter name of investigating officer">
+                        </div>
 
-                    <!-- ACTION TAKEN -->
-                    <div class="mb-5">
-                        <label class="form-label">Action Taken</label>
-                        <textarea name="action_taken" rows="3" class="form-textarea" 
-                                  placeholder="Enter the actions taken by the barangay..."></textarea>
-                    </div>
+                        <!-- AMICABLE SETTLEMENT -->
+                        <div class="mb-5">
+                            <label class="form-label">Amicable Settlement</label>
+                            <textarea name="amicable_settlement" rows="3" class="form-textarea"
+                                placeholder="Enter any amicable settlement or agreement between parties..."></textarea>
+                        </div>
 
-                    <!-- REMARKS -->
-                    <div class="mb-5">
-                        <label class="form-label">Remarks</label>
-                        <textarea name="remarks" rows="3" class="form-textarea" 
-                                  placeholder="Enter any additional remarks..."></textarea>
-                    </div>
+                        <!-- ACTION TAKEN -->
+                        <div class="mb-5">
+                            <label class="form-label">Action Taken</label>
+                            <textarea name="action_taken" rows="3" class="form-textarea"
+                                placeholder="Enter the actions taken by the barangay..."></textarea>
+                        </div>
 
-                    <!-- NOTED BY -->
-                    <div class="mb-6">
-                        <label class="form-label">Noted By</label>
-                        <input type="text" name="noted_by" class="form-input" 
-                               placeholder="Name of barangay captain or approving officer">
-                    </div>
+                        <!-- REMARKS -->
+                        <div class="mb-5">
+                            <label class="form-label">Remarks</label>
+                            <textarea name="remarks" rows="3" class="form-textarea"
+                                placeholder="Enter any additional remarks..."></textarea>
+                        </div>
 
-                    <div class="btn-group">
-                        <button type="submit" class="btn-start">Start Investigation</button>
-                        <a href="view_blotter.php?id=<?= $blotter_id ?>" class="btn-cancel">Cancel</a>
-                    </div>
-                </form>
+                        <!-- NOTED BY -->
+                        <div class="mb-5">
+                            <label class="form-label">Noted By</label>
+                            <input type="text" name="noted_by" class="form-input"
+                                placeholder="Name of barangay captain or approving officer">
+                        </div>
+
+                        <!-- CASE STATUS DROPDOWN -->
+                        <div class="status-select-group">
+                            <label class="form-label font-bold">📌 Set Case Status</label>
+                            <select name="case_status" class="form-select">
+                                <option value="investigating">🔍 Investigating</option>
+                                <option value="for_followup">📞 For Follow Up</option>
+                                <option value="resolved">✅ Resolved</option>
+                                <option value="dismissed">❌ Dismissed</option>
+                            </select>
+                            <p class="text-xs text-gray-500 mt-1">Select the status for this case after investigation</p>
+                        </div>
+
+                        <div class="btn-group">
+                            <button type="submit" class="btn-start">Save Investigation</button>
+                            <a href="view_blotter.php?id=<?= $blotter_id ?>" class="btn-cancel">Cancel</a>
+                        </div>
+                    </form>
                 <?php endif; ?>
             </div>
         </div>
     </div>
 </body>
+
 </html>

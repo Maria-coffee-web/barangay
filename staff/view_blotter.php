@@ -21,8 +21,10 @@ if (!isset($_GET['id']) || empty($_GET['id'])) {
 
 $blotter_id = intval($_GET['id']);
 $conn = new mysqli(DB_HOST, DB_USER, DB_PASS, DB_NAME);
+$success_msg = '';
+$error_msg = '';
 
-// Get blotter details - FIXED: removed handled_by column
+// Get blotter details
 $query = "SELECT br.*, 
           u.first_name, u.last_name, u.email, u.phone
           FROM blotter_reports br 
@@ -118,22 +120,6 @@ $blotter = $result->fetch_assoc();
             margin-bottom: 1rem;
         }
 
-        .btn-edit {
-            background: var(--primary);
-            color: white;
-            padding: 0.75rem 1.5rem;
-            border-radius: 10px;
-            text-decoration: none;
-            transition: all 0.3s;
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-        }
-        .btn-edit:hover {
-            background: var(--primary-dark);
-            transform: translateY(-2px);
-        }
-
         .btn-back {
             background: #6B7280;
             color: white;
@@ -146,6 +132,22 @@ $blotter = $result->fetch_assoc();
         }
         .btn-back:hover {
             background: #4B5563;
+        }
+
+        .btn-start-investigation {
+            background: #2563eb;
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.2s;
+        }
+        .btn-start-investigation:hover {
+            background: #1d4ed8;
+            transform: translateY(-1px);
         }
     </style>
 </head>
@@ -262,7 +264,7 @@ $blotter = $result->fetch_assoc();
                 <!-- Narrative -->
                 <div class="mt-6">
                     <h3 class="font-semibold text-primary-dark mb-2">Incident Narrative / Remarks</h3>
-                    <div class="bg-gray-50 p-4 rounded-lg border border-green-700">
+                    <div class="bg-gray-50 p-4 rounded-lg border border-gray-200">
                         <p class="text-gray-700 whitespace-pre-line"><?= nl2br(htmlspecialchars($blotter['remarks'] ?? $blotter['narrative'] ?? 'No narrative provided.')) ?></p>
                     </div>
                 </div>
@@ -314,7 +316,7 @@ $blotter = $result->fetch_assoc();
                 <!-- Action Buttons -->
                 <div class="mt-8 flex flex-wrap gap-4">
                     <?php if ($blotter['status'] == 'pending'): ?>
-                        <a href="investigate_blotter.php?id=<?= $blotter['id'] ?>" class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 inline-flex items-center gap-2">
+                        <a href="investigate_blotter.php?id=<?= $blotter['id'] ?>" class="btn-start-investigation">
                             <i class="fas fa-search"></i> Start Investigation
                         </a>
                     <?php endif; ?>

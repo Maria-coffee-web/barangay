@@ -114,6 +114,15 @@ $dismissed_count = $conn->query("SELECT COUNT(*) as total FROM blotter_reports W
             color: inherit;
         }
 
+        .welcome-banner {
+            background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary) 100%);
+            border-radius: 24px;
+            padding: 2rem;
+            color: white;
+            position: relative;
+            overflow: hidden;
+        }
+
         .stats-card:hover {
             transform: translateY(-5px);
             box-shadow: 0 20px 25px -5px rgba(20, 68, 37, 0.15);
@@ -355,12 +364,26 @@ $dismissed_count = $conn->query("SELECT COUNT(*) as total FROM blotter_reports W
 
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
 
-        <div class="page-header">
-            <h1>📋 Blotter Reports</h1>
-            <a href="create_blotter.php" class="add-btn">
-                <i class="fas fa-plus"></i> New Blotter Entry
-            </a>
+        <!-- Welcome Banner with Create Button -->
+        <div class="welcome-banner mb-8">
+            <div class="flex items-center justify-between relative z-10">
+                <div>
+                    <h1 class="text-3xl font-bold mb-2">📋 Blotter Report</h1>
+                    <p class="text-white/90 text-lg">Manage resident blotter reports.</p>
+                </div>
+                <div class="flex items-center gap-4">
+                    <a href="create_blotter.php" class="bg-white text-primary-dark hover:bg-gray-100 px-5 py-2.5 rounded-lg font-semibold transition-all duration-300 flex items-center gap-2 shadow-md hover:shadow-lg hover:-translate-y-0.5">
+                        <i class="fas fa-plus-circle text-lg"></i>
+                        New Blotter Entry
+                    </a>
+                    <div class="hidden md:block bg-white/20 backdrop-blur-lg rounded-full p-4">
+                        <i class="fas fa-laptop-code text-4xl"></i>
+                    </div>
+                </div>
+            </div>
         </div>
+
+        
 
         <!-- Stats Cards - 5 cards for all statuses -->
         <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-5 gap-6 mb-8">

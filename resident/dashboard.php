@@ -29,14 +29,27 @@ $total_requests = $conn->query("SELECT COUNT(*) as total FROM certificate_reques
 $pending_requests = $conn->query("SELECT COUNT(*) as total FROM certificate_requests WHERE user_id = $user_id AND appointment_status = 'pending'")->fetch_assoc()['total'];
 $my_complaints = $conn->query("SELECT COUNT(*) as total FROM incident_reports WHERE complainant_id = $user_id")->fetch_assoc()['total'];
 
+// Get actual vaccination status from database
+$vaccination_status = $conn->query("SELECT vaccination_status FROM resident_profiles WHERE user_id = $user_id")->fetch_assoc()['vaccination_status'] ?? 0;
+
 // These will be managed by staff
-$vaccination_status = 1; // 1 = vaccinated, 0 = not vaccinated
 $received_medicine = $conn->query("SELECT COUNT(*) as total FROM medicine_distribution WHERE resident_id = $user_id")->fetch_assoc()['total'] ?? 0;
 $relief_goods = $conn->query("SELECT COUNT(*) as total FROM relief_distribution WHERE resident_id = $user_id")->fetch_assoc()['total'] ?? 0;
 $cash_assistance = $conn->query("SELECT COUNT(*) as total FROM cash_assistance WHERE resident_id = $user_id")->fetch_assoc()['total'] ?? 0;
 
-// Get announcements
-$announcements = $conn->query("SELECT * FROM announcements WHERE is_published = 1 AND (target_audience = 'all' OR target_audience = 'residents') ORDER BY created_at DESC LIMIT 3");
+// Get recent activities
+$recent_activities = $conn->query("
+    (SELECT 'request' as type, cr.id, cr.appointment_type as item, cr.status, cr.created_at as activity_date
+     FROM certificate_requests cr
+     WHERE cr.user_id = $user_id
+     ORDER BY cr.created_at DESC LIMIT 5)
+    UNION ALL
+    (SELECT 'incident' as type, ir.id, ir.incident_type as item, ir.status, ir.created_at as activity_date
+     FROM incident_reports ir
+     WHERE ir.complainant_id = $user_id
+     ORDER BY ir.created_at DESC LIMIT 5)
+    ORDER BY activity_date DESC LIMIT 8
+");
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -53,44 +66,148 @@ $announcements = $conn->query("SELECT * FROM announcements WHERE is_published = 
             font-family: 'Inter', sans-serif;
         }
 
-        /* Olive green colors */
-        .bg-olive {
-            background-color: #556B2F;
+        /* Resident Color Palette - Olive Green Theme */
+        :root {
+            --primary-dark: #3D4F23;
+            --primary: #556B2F;
+            --primary-light: #6B8E23;
+            --secondary: #A9BA9D;
+            --accent: #8FBC8F;
+            --bg-light: #F8FAFC;
+            --text-dark: #1E293B;
+            --text-light: #F8FAFC;
+            --gray-soft: #E2E8F0;
         }
 
-        .bg-olive-light {
-            background-color: #6B8E23;
+        .bg-primary-dark {
+            background-color: var(--primary-dark);
         }
 
-        .bg-olive-soft {
-            background-color: #A9BA9D;
+        .bg-primary {
+            background-color: var(--primary);
         }
 
-        .text-olive {
-            color: #556B2F;
+        .bg-primary-light {
+            background-color: var(--primary-light);
         }
 
-        .text-olive-light {
-            color: #6B8E23;
+        .bg-secondary {
+            background-color: var(--secondary);
         }
 
-        .border-olive {
-            border-color: #556B2F;
+        .bg-accent {
+            background-color: var(--accent);
         }
 
-        .hover\:bg-olive-dark:hover {
-            background-color: #3D4F23;
+        .text-primary-dark {
+            color: var(--primary-dark);
         }
 
-        /* Navigation */
-        .nav-olive {
-            background-color: #556B2F;
-            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+        .text-primary {
+            color: var(--primary);
         }
 
-        /* Welcome banner */
+        .border-primary {
+            border-color: var(--primary);
+        }
+
+        /* Para sagad sa baba ang footer */
+        html,
+        body {
+            height: 100%;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg-light);
+            color: var(--text-dark);
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        .main-content {
+            flex: 1;
+        }
+
+        .nav-gradient {
+            background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary) 100%);
+        }
+
+        .stats-card {
+            background: white;
+            border-radius: 20px;
+            padding: 1.5rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+            transition: all 0.3s ease;
+            border-bottom: 4px solid var(--primary);
+        }
+
+        .stats-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 25px -5px rgba(85, 107, 47, 0.15);
+        }
+
+        .demographic-card {
+            background: white;
+            border-radius: 20px;
+            padding: 1.5rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+            border: 1px solid var(--gray-soft);
+            transition: all 0.3s ease;
+        }
+
+        .demographic-card:hover {
+            box-shadow: 0 20px 25px -5px rgba(85, 107, 47, 0.1);
+        }
+
+        .progress-bar {
+            height: 8px;
+            border-radius: 4px;
+            background: var(--gray-soft);
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: var(--primary);
+            border-radius: 4px;
+            transition: width 0.3s ease;
+        }
+
+        .action-card {
+            background: white;
+            border-radius: 20px;
+            padding: 1.5rem;
+            transition: all 0.3s ease;
+            border: 1px solid var(--gray-soft);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .action-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 4px;
+            height: 100%;
+            background: var(--primary);
+            transition: width 0.3s ease;
+        }
+
+        .action-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 25px -5px rgba(85, 107, 47, 0.1);
+        }
+
+        .action-card:hover::before {
+            width: 8px;
+        }
+
         .welcome-banner {
-            background: linear-gradient(135deg, #556B2F, #6B8E23);
+            background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary) 100%);
             border-radius: 24px;
             padding: 2rem;
             color: white;
@@ -98,466 +215,414 @@ $announcements = $conn->query("SELECT * FROM announcements WHERE is_published = 
             overflow: hidden;
         }
 
-        .welcome-banner::before {
+        .welcome-banner::after {
             content: '';
             position: absolute;
             top: -50%;
             right: -10%;
-            width: 300px;
-            height: 300px;
+            width: 200px;
+            height: 200px;
             background: rgba(255, 255, 255, 0.1);
             border-radius: 50%;
         }
 
-        .welcome-banner::after {
-            content: '';
-            position: absolute;
-            bottom: -30%;
-            left: -5%;
-            width: 200px;
-            height: 200px;
-            background: rgba(255, 255, 255, 0.05);
-            border-radius: 50%;
+        .announcement {
+            background: white;
+            border-radius: 30px;
+            border: 2px solid #3D4F23;
+            padding: 2rem;
+            color: #1E293B;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
         }
 
-        /* Dashboard cards */
-        .dashboard-card {
+        .section-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .section-header .indicator {
+            width: 6px;
+            height: 28px;
+            background: var(--primary);
+            border-radius: 3px;
+            margin-right: 12px;
+        }
+
+        .content-card {
             background: white;
-            border-radius: 16px;
+            border-radius: 20px;
             padding: 1.5rem;
             box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
-            transition: all 0.3s ease;
-            border: 1px solid #E2E8F0;
-            display: block;
-            text-decoration: none;
-            color: inherit;
+            border: 1px solid var(--gray-soft);
         }
 
-        .dashboard-card:hover {
-            transform: translateY(-5px);
-            box-shadow: 0 20px 25px -5px rgba(85, 107, 47, 0.15);
-        }
-
-        /* Card header with icon */
-        .card-header {
+        .activity-item {
             display: flex;
-            justify-content: space-between;
             align-items: flex-start;
-            margin-bottom: 1rem;
+            gap: 1rem;
+            padding: 1rem;
+            border-bottom: 1px solid var(--gray-soft);
+            transition: all 0.2s ease;
         }
 
-        .card-title {
-            font-size: 0.875rem;
-            font-weight: 500;
-            color: #6B7280;
-            text-transform: uppercase;
-            letter-spacing: 0.05em;
+        .activity-item:last-child {
+            border-bottom: none;
         }
 
-        .card-value {
-            font-size: 2.25rem;
-            font-weight: 800;
-            color: #1F2937;
-            line-height: 1.2;
+        .activity-item:hover {
+            background-color: rgba(169, 186, 157, 0.1);
+            border-radius: 12px;
         }
 
-        .card-icon {
-            width: 48px;
-            height: 48px;
+        .activity-icon {
+            width: 40px;
+            height: 40px;
             border-radius: 12px;
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 1.5rem;
             flex-shrink: 0;
         }
 
-        /* Card footer link */
-        .card-footer {
-            margin-top: 1rem;
-            font-size: 0.875rem;
-            font-weight: 700;
-            display: flex;
-            align-items: center;
-            gap: 0.25rem;
-        }
-
-        /* Icon background colors */
-        .bg-olive-soft {
-            background-color: #A9BA9D;
-        }
-
-        .bg-yellow-soft {
-            background-color: #FEF3C7;
-        }
-
-        .bg-red-soft {
-            background-color: #FEE2E2;
-        }
-
-        .bg-green-soft {
-            background-color: #D1FAE5;
-        }
-
-        .bg-blue-soft {
-            background-color: #DBEAFE;
-        }
-
-        .bg-orange-soft {
-            background-color: #FFEDD5;
-        }
-
-        .bg-purple-soft {
-            background-color: #EDE9FE;
-        }
-
-        /* Status badge */
-        .status-badge {
+        .badge {
             padding: 0.25rem 0.75rem;
-            border-radius: 30px;
+            border-radius: 20px;
             font-size: 0.75rem;
             font-weight: 600;
-            display: inline-block;
         }
 
-        .status-active {
+        .badge-pending {
+            background: #FEF3C7;
+            color: #92400E;
+        }
+
+        .badge-approved {
             background: #D1FAE5;
             color: #065F46;
         }
 
-        .status-inactive {
+        .badge-released {
+            background: #DBEAFE;
+            color: #1E40AF;
+        }
+
+        .badge-rejected {
             background: #FEE2E2;
             color: #991B1B;
         }
 
-        /* Announcement card */
-        .announcement-card {
-            background: white;
-            border-radius: 12px;
-            padding: 1rem;
-            border-left: 4px solid #556B2F;
-            transition: all 0.3s;
-            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+        .badge-investigating {
+            background: #DBEAFE;
+            color: #1E40AF;
         }
 
-        .announcement-card:hover {
-            transform: translateX(5px);
-            box-shadow: 0 10px 15px -5px rgba(85, 107, 47, 0.1);
+        .badge-resolved {
+            background: #D1FAE5;
+            color: #065F46;
         }
 
-        /* Logo circle */
-        .logo-circle {
-            width: 40px;
-            height: 40px;
-            border-radius: 50%;
-            object-fit: cover;
-            border: 2px solid white;
-            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+            padding: 0.5rem 1.5rem;
+            border-radius: 30px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
         }
 
-        /* Buttons */
-        .btn-logout {
-            background: rgba(255, 255, 255, 0.2);
-            backdrop-filter: blur(5px);
-            padding: 0.5rem 1rem;
-            border-radius: 8px;
-            transition: all 0.3s;
+        .btn-primary:hover {
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+            box-shadow: 0 10px 15px -5px rgba(85, 107, 47, 0.3);
         }
 
-        .btn-logout:hover {
-            background: rgba(255, 255, 255, 0.3);
+        .btn-outline {
+            background: transparent;
+            color: var(--primary-dark);
+            border: 2px solid var(--primary);
+            padding: 0.5rem 1.5rem;
+            border-radius: 30px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-outline:hover {
+            background: var(--primary);
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 10px 15px -5px rgba(85, 107, 47, 0.2);
+        }
+
+        /* Footer full width */
+        footer {
+            width: 100%;
+            margin-top: auto;
         }
     </style>
 </head>
 
-<body class="bg-gray-50">
+<body>
 
-    <!-- Navigation - WITH MOBILE RESPONSIVE MENU -->
-    <!-- Navigation - WITH CENTERED MENU -->
-    <nav class="nav-olive text-white shadow-lg sticky top-0 z-50">
+    <!-- Navigation -->
+    <nav class="nav-gradient text-white shadow-lg sticky top-0 z-50">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="flex justify-between items-center h-16">
-                <!-- Logo and Brand (left side) -->
                 <div class="flex items-center space-x-2 lg:space-x-3">
-                    <img src="../assets/images/logo.jpg" alt="Logo" class="logo-circle w-8 h-8 lg:w-10 lg:h-10">
-                    <span class="text-sm lg:text-xl font-extrabold tracking-tight text-white whitespace-nowrap">Barangay San Roque</span>
-                </div>
-
-                <!-- Desktop Menu - CENTERED (flex-1 with justify-center) -->
-                <div class="hidden md:flex items-center justify-center flex-1 space-x-1 lg:space-x-2 xl:space-x-4">
-                    <a href="dashboard.php" class="px-2 lg:px-3 py-2 text-xs lg:text-sm font-medium text-white border-b-2 border-white whitespace-nowrap">Home</a>
-                    <a href="announcements.php" class="px-2 lg:px-3 py-2 text-xs lg:text-sm font-medium text-white/90 hover:text-white transition whitespace-nowrap">News</a>
-                    <a href="services.php" class="px-2 lg:px-3 py-2 text-xs lg:text-sm font-medium text-white/90 hover:text-white transition whitespace-nowrap">Services</a>
-                    <a href="incident_reports.php" class="px-2 lg:px-3 py-2 text-xs lg:text-sm font-medium text-white/90 hover:text-white transition whitespace-nowrap">Reports</a>
-                    <a href="profile.php" class="px-2 lg:px-3 py-2 text-xs lg:text-sm font-medium text-white/90 hover:text-white transition whitespace-nowrap">Profile</a>
-                    <a href="appointments.php" class="px-2 lg:px-3 py-2 text-xs lg:text-sm font-medium text-white/90 hover:text-white transition whitespace-nowrap">Appointments</a>
-                </div>
-
-                <!-- Mobile Menu Button (visible on mobile only) -->
-                <div class="md:hidden flex items-center">
-                    <button id="mobile-menu-button" class="text-white p-2 focus:outline-none">
-                        <i class="fas fa-bars text-2xl"></i>
-                    </button>
-                </div>
-
-                <!-- User Menu (right side) -->
-                <div class="hidden lg:flex items-center space-x-4">
-                    <div class="text-right">
-                        <p class="text-sm font-bold text-white whitespace-nowrap"><?php echo htmlspecialchars($user['first_name'] . ' ' . $user['last_name']); ?></p>
-                        <p class="text-xs text-white/80 font-medium">Resident</p>
+                    <div class="bg-white p-1 rounded-full shadow-md">
+                        <img src="../assets/images/logo.jpg" alt="Logo" class="w-10 h-10 rounded-full object-cover">
                     </div>
-                    <a href="#" onclick="confirmLogout(event)" class="btn-logout text-white flex items-center px-4 py-2 text-sm whitespace-nowrap">
-                        <i class="fas fa-sign-out-alt mr-2"></i>
-                        <span class="hidden sm:inline font-medium">Logout</span>
-                    </a>
+                    <span class="text-xl font-bold text-white">Barangay San Roque</span>
                 </div>
 
-                <!-- Mobile Logout (visible on mobile only) -->
-                <div class="md:hidden">
-                    <a href="logout.php" class="text-white p-2">
-                        <i class="fas fa-sign-out-alt text-xl"></i>
-                    </a>
+                <?php $current_page = basename($_SERVER['PHP_SELF']); ?>
+
+                <div class="hidden md:flex items-center justify-center flex-1 space-x-1 lg:space-x-2 xl:space-x-3">
+                    <a href="dashboard.php" class="px-1.5 lg:px-2 py-2 text-xs lg:text-sm font-medium whitespace-nowrap transition <?php echo ($current_page == 'dashboard.php') ? 'text-white border-b-2 border-white' : 'text-white/90 hover:text-white'; ?>">Dashboard</a>
+                    <a href="announcements.php" class="px-1.5 lg:px-2 py-2 text-xs lg:text-sm font-medium whitespace-nowrap transition <?php echo ($current_page == 'announcements.php') ? 'text-white border-b-2 border-white' : 'text-white/90 hover:text-white'; ?>">Announcements</a>
+                    <a href="services.php" class="px-1.5 lg:px-2 py-2 text-xs lg:text-sm font-medium whitespace-nowrap transition <?php echo ($current_page == 'services.php') ? 'text-white border-b-2 border-white' : 'text-white/90 hover:text-white'; ?>">Services</a>
+                    <a href="incident_reports.php" class="px-1.5 lg:px-2 py-2 text-xs lg:text-sm font-medium whitespace-nowrap transition <?php echo ($current_page == 'incident_reports.php') ? 'text-white border-b-2 border-white' : 'text-white/90 hover:text-white'; ?>">Reports</a>
+                    <a href="profile.php" class="px-1.5 lg:px-2 py-2 text-xs lg:text-sm font-medium whitespace-nowrap transition <?php echo ($current_page == 'profile.php') ? 'text-white border-b-2 border-white' : 'text-white/90 hover:text-white'; ?>">Profile</a>
+                    <a href="appointments.php" class="px-1.5 lg:px-2 py-2 text-xs lg:text-sm font-medium whitespace-nowrap transition <?php echo ($current_page == 'appointments.php') ? 'text-white border-b-2 border-white' : 'text-white/90 hover:text-white'; ?>">Appointments</a>
                 </div>
-            </div>
-        </div>
 
-        <!-- Mobile Menu Dropdown (hidden by default) -->
-        <div id="mobile-menu" class="hidden md:hidden bg-olive-light border-t border-olive/20">
-            <div class="max-w-7xl mx-auto px-4 py-3 space-y-2">
-                <a href="dashboard.php" class="block py-2 text-white font-medium border-b border-white/20">Dashboard</a>
-                <a href="announcements.php" class="block py-2 text-white/90 border-b border-white/20">Announcements</a>
-                <a href="services.php" class="block py-2 text-white/90 border-b border-white/20">Services</a>
-                <a href="incident_reports.php" class="block py-2 text-white/90 border-b border-white/20">Report Incident</a>
-                <a href="profile.php" class="block py-2 text-white/90 border-b border-white/20">Profile</a>
-                <a href="appointments.php" class="block py-2 text-white/90">My Appointments</a>
-
-                <!-- User info in mobile menu -->
-                <div class="pt-3 mt-2 border-t border-white/20">
-                    <p class="text-white font-bold"><?php echo htmlspecialchars($user['first_name'] . ' ' . $user['last_name']); ?></p>
-                    <p class="text-white/80 text-sm">Resident</p>
+                <div class="flex items-center space-x-4">
+                    <div class="hidden md:block text-right">
+                        <p class="text-sm font-bold text-white whitespace-nowrap"><?= htmlspecialchars($user['first_name'] . ' ' . $user['last_name']) ?></p>
+                        <p class="text-xs text-white/80 font-medium whitespace-nowrap">Resident</p>
+                    </div>
+                    <a href="logout.php" onclick="return confirm('Are you sure you want to logout?')" class="bg-white/20 hover:bg-white/30 text-white px-4 py-2 rounded-lg transition text-sm font-medium backdrop-blur-sm flex items-center">
+                        <i class="fas fa-sign-out-alt mr-2"></i> Logout
+                    </a>
                 </div>
             </div>
         </div>
     </nav>
 
     <!-- Main Content -->
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div class="main-content">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
 
-        <!-- Welcome Banner -->
-        <div class="welcome-banner mb-8">
-            <div class="relative z-10">
-                <h1 class="text-3xl font-extrabold mb-2 tracking-tight">Welcome back, <?php echo htmlspecialchars($user['first_name']); ?>! 👋</h1>
-                <p class="text-white/90 text-lg font-light">Manage your barangay services and track your requests.</p>
-            </div>
-        </div>
-
-        <!-- Dashboard Overview Header -->
-        <h2 class="text-2xl font-extrabold text-olive mb-6 flex items-center tracking-tight">
-            <i class="fas fa-th-large mr-3 text-olive text-3xl"></i>
-            Dashboard Overview
-        </h2>
-
-        <!-- Cards Grid - Responsive -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-6">
-            <!-- Total Requests Card -->
-            <a href="my_requests.php" class="dashboard-card">
-                <div class="card-header">
+            <!-- Welcome Banner -->
+            <div class="welcome-banner mb-8">
+                <div class="flex items-center justify-between relative z-10">
                     <div>
-                        <div class="card-title">Total Requests</div>
-                        <div class="card-value"><?= $total_requests ?></div>
+                        <h1 class="text-3xl font-bold mb-2">Welcome back, <?php echo htmlspecialchars($user['first_name']); ?>! 👋</h1>
+                        <p class="text-white/90 text-lg">Manage your barangay services and track your requests.</p>
                     </div>
-                    <div class="card-icon bg-olive-soft">
-                        <i class="fas fa-file-alt text-olive text-2xl"></i>
+                    <div class="hidden md:block bg-white/20 backdrop-blur-lg rounded-full p-4">
+                        <i class="fas fa-user-check text-4xl"></i>
                     </div>
-                </div>
-                <div class="card-footer text-olive">
-                    View All <i class="fas fa-arrow-right ml-1 text-xs"></i>
-                </div>
-            </a>
-
-            <!-- Pending Requests Card -->
-            <a href="my_requests.php?status=pending" class="dashboard-card">
-                <div class="card-header">
-                    <div>
-                        <div class="card-title">Pending Requests</div>
-                        <div class="card-value"><?= $pending_requests ?></div>
-                    </div>
-                    <div class="card-icon bg-yellow-soft">
-                        <i class="fas fa-clock text-yellow-600 text-2xl"></i>
-                    </div>
-                </div>
-                <div class="card-footer text-yellow-600">
-                    View Pending <i class="fas fa-arrow-right ml-1 text-xs"></i>
-                </div>
-            </a>
-
-            <!-- My Complaints Card -->
-            <a href="incident_reports.php" class="dashboard-card">
-                <div class="card-header">
-                    <div>
-                        <div class="card-title">My Complaints</div>
-                        <div class="card-value"><?= $my_complaints ?></div>
-                    </div>
-                    <div class="card-icon bg-red-soft">
-                        <i class="fas fa-exclamation-triangle text-red-600 text-2xl"></i>
-                    </div>
-                </div>
-                <div class="card-footer text-red-600">
-                    File Complaint <i class="fas fa-arrow-right ml-1 text-xs"></i>
-                </div>
-            </a>
-
-            <!-- Book Appointment Card -->
-            <a href="book_appointment.php" class="dashboard-card">
-                <div class="card-header">
-                    <div>
-                        <div class="card-title">Book Appointment</div>
-                        <div class="text-sm font-normal text-gray-600 mt-1">Schedule your document request</div>
-                    </div>
-                    <div class="card-icon bg-olive-soft">
-                        <i class="fas fa-calendar-plus text-olive text-2xl"></i>
-                    </div>
-                </div>
-                <div class="card-footer text-olive">
-                    Book Now <i class="fas fa-arrow-right ml-1 text-xs"></i>
-                </div>
-            </a>
-        </div>
-
-        <!-- Bottom Row Cards -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-10">
-            <!-- Vaccination Status Card -->
-            <div class="dashboard-card">
-                <div class="card-header">
-                    <div>
-                        <div class="card-title">Vaccination Status</div>
-                        <div class="card-value"><?= $vaccination_status ? '✅' : '❌' ?></div>
-                    </div>
-                    <div class="card-icon bg-green-soft">
-                        <i class="fas fa-syringe text-green-600 text-2xl"></i>
-                    </div>
-                </div>
-                <div class="mt-2">
-                    <span class="status-badge <?= $vaccination_status ? 'status-active' : 'status-inactive' ?>">
-                        <?= $vaccination_status ? 'Vaccinated' : 'Not Vaccinated' ?>
-                    </span>
                 </div>
             </div>
 
-            <!-- Medicine Received Card -->
-            <div class="dashboard-card">
-                <div class="card-header">
-                    <div>
-                        <div class="card-title">Medicine Received</div>
-                        <div class="card-value"><?= $received_medicine ?></div>
-                    </div>
-                    <div class="card-icon bg-blue-soft">
-                        <i class="fas fa-pills text-blue-600 text-2xl"></i>
-                    </div>
-                </div>
-                <div class="mt-2 text-sm text-blue-600 font-bold">
-                    <?= $received_medicine > 0 ? $received_medicine . ' transaction(s)' : 'No records' ?>
-                </div>
+            <div class="section-header">
+                <span class="indicator"></span>
+                <h2 class="text-xl font-bold text-primary-dark">Quick Actions</h2>
             </div>
 
-            <!-- Relief Goods Card -->
-            <div class="dashboard-card">
-                <div class="card-header">
-                    <div>
-                        <div class="card-title">Relief Goods</div>
-                        <div class="card-value"><?= $relief_goods ?></div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                <a href="book_appointment.php" class="action-card">
+                    <div class="bg-secondary/20 rounded-full w-12 h-12 flex items-center justify-center mb-3">
+                        <i class="fas fa-calendar-check text-primary text-xl"></i>
                     </div>
-                    <div class="card-icon bg-orange-soft">
-                        <i class="fas fa-box text-orange-600 text-2xl"></i>
-                    </div>
-                </div>
-                <div class="mt-2 text-sm text-orange-600 font-bold">
-                    <?= $relief_goods > 0 ? $relief_goods . ' package(s)' : 'No records' ?>
-                </div>
-            </div>
+                    <h3 class="font-bold text-primary-dark mb-1">Book Appointment</h3>
+                    <p class="text-xs text-gray-600 mb-2">Request certificate/document</p>
+                    <span class="text-primary text-sm font-medium flex items-center group">Book Now <i class="fas fa-arrow-right ml-1 group-hover:translate-x-1 transition-transform"></i></span>
+                </a>
 
-            <!-- Cash Assistance Card -->
-            <div class="dashboard-card">
-                <div class="card-header">
-                    <div>
-                        <div class="card-title">Cash Assistance</div>
-                        <div class="card-value"><?= $cash_assistance ?></div>
+                <a href="incident_reports.php" class="action-card">
+                    <div class="bg-accent/20 rounded-full w-12 h-12 flex items-center justify-center mb-3">
+                        <i class="fas fa-exclamation-triangle text-primary text-xl"></i>
                     </div>
-                    <div class="card-icon bg-purple-soft">
-                        <i class="fas fa-money-bill text-purple-600 text-2xl"></i>
-                    </div>
-                </div>
-                <div class="mt-2 text-sm text-purple-600 font-bold">
-                    <?= $cash_assistance > 0 ? $cash_assistance . ' time(s)' : 'No records' ?>
-                </div>
-            </div>
-        </div>
+                    <h3 class="font-bold text-primary-dark mb-1">File Report</h3>
+                    <p class="text-xs text-gray-600 mb-2">Report incident or complaint</p>
+                    <span class="text-primary text-sm font-medium flex items-center group">File Now <i class="fas fa-arrow-right ml-1 group-hover:translate-x-1 transition-transform"></i></span>
+                </a>
 
-        <!-- Latest Announcements -->
-        <div class="bg-white rounded-xl shadow-md p-6 border border-gray-100">
-            <div class="flex items-center justify-between mb-6">
-                <h2 class="text-xl font-extrabold text-olive flex items-center tracking-tight">
-                    <i class="fas fa-bullhorn text-olive mr-3 text-2xl"></i>
-                    Latest Announcements
-                </h2>
-                <a href="announcements.php" class="text-olive hover:text-olive-light font-bold flex items-center">
-                    View All <i class="fas fa-arrow-right ml-2"></i>
+                <a href="services.php" class="action-card">
+                    <div class="bg-secondary/20 rounded-full w-12 h-12 flex items-center justify-center mb-3">
+                        <i class="fas fa-hand-holding-heart text-primary text-xl"></i>
+                    </div>
+                    <h3 class="font-bold text-primary-dark mb-1">View Services</h3>
+                    <p class="text-xs text-gray-600 mb-2">Health & social services</p>
+                    <span class="text-primary text-sm font-medium flex items-center group">View All <i class="fas fa-arrow-right ml-1 group-hover:translate-x-1 transition-transform"></i></span>
+                </a>
+
+                <a href="my_requests.php" class="action-card">
+                    <div class="bg-accent/20 rounded-full w-12 h-12 flex items-center justify-center mb-3">
+                        <i class="fas fa-file-alt text-primary text-xl"></i>
+                    </div>
+                    <h3 class="font-bold text-primary-dark mb-1">My Requests</h3>
+                    <p class="text-xs text-gray-600 mb-2"><?= $total_requests ?> total, <?= $pending_requests ?> pending</p>
+                    <span class="text-primary text-sm font-medium flex items-center group">Track <i class="fas fa-arrow-right ml-1 group-hover:translate-x-1 transition-transform"></i></span>
                 </a>
             </div>
 
-            <?php if ($announcements && $announcements->num_rows > 0): ?>
-                <div class="space-y-3">
-                    <?php while ($row = $announcements->fetch_assoc()): ?>
-                        <div class="announcement-card">
-                            <div class="flex items-start justify-between">
-                                <div>
-                                    <div class="flex items-center mb-1">
-                                        <span class="text-xs font-bold text-gray-500 bg-gray-100 px-2 py-1 rounded-full">
-                                            <i class="far fa-calendar mr-1"></i> <?= date('F j, Y', strtotime($row['created_at'])) ?>
-                                        </span>
-                                        <?php if ($row['priority'] == 'high'): ?>
-                                            <span class="ml-2 bg-red-100 text-red-600 text-xs font-bold px-2 py-1 rounded-full">
-                                                Important
-                                            </span>
-                                        <?php endif; ?>
-                                    </div>
-                                    <h3 class="font-extrabold text-gray-800 mt-2"><?= htmlspecialchars($row['title']) ?></h3>
-                                    <p class="text-sm text-gray-600 mt-1 font-light"><?= substr(htmlspecialchars($row['content']), 0, 120) ?>...</p>
-                                </div>
+            <!-- Latest Announcement -->
+            <div class="announcement mb-8" style="background: white; color: inherit;">
+                <div class="flex flex-col relative z-10 h-full">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-xl font-bold text-primary-dark flex items-center">
+                            <i class="fas fa-bullhorn text-primary mr-2"></i>
+                            Latest Announcement
+                        </h3>
+                        <a href="announcements.php" class="text-primary text-sm font-medium hover:underline">
+                            See All →
+                        </a>
+                    </div>
+
+                    <?php
+                    $latest_announcement = $conn->query("SELECT * FROM announcements WHERE is_published = 1 AND (target_audience = 'all' OR target_audience = 'residents') ORDER BY created_at DESC LIMIT 1");
+
+                    if ($latest_announcement && $latest_announcement->num_rows > 0):
+                        $announcement = $latest_announcement->fetch_assoc();
+                    ?>
+                        <div class="p-4 border-l-4 border-primary" style="background: rgba(85, 107, 47, 0.05); border-radius: 12px;">
+                            <div class="flex items-center justify-between mb-2 flex-wrap gap-2">
+                                <h4 class="font-bold text-gray-800 text-lg"><?= htmlspecialchars($announcement['title']) ?></h4>
+                                <span class="text-xs text-gray-500 bg-white px-2 py-1 rounded-full">
+                                    <i class="far fa-calendar-alt mr-1"></i> <?= date('F j, Y', strtotime($announcement['created_at'])) ?>
+                                </span>
+                            </div>
+                            <p class="text-gray-600 leading-relaxed">
+                                <?= htmlspecialchars($announcement['content']) ?>
+                            </p>
+                            <?php if ($announcement['priority'] == 'high'): ?>
+                                <span class="inline-block mt-3 text-xs bg-red-100 text-red-600 px-2 py-1 rounded-full">
+                                    <i class="fas fa-flag mr-1"></i> Important
+                                </span>
+                            <?php endif; ?>
+                        </div>
+                    <?php else: ?>
+                        <div class="text-center py-8" style="background: rgba(85, 107, 47, 0.05); border-radius: 12px;">
+                            <i class="fas fa-newspaper text-gray-300 text-5xl mb-3"></i>
+                            <p class="text-gray-500">No announcements yet</p>
+                        </div>
+                    <?php endif; ?>
+                </div>
+            </div>
+
+            <!-- My Statistics Section -->
+            <div class="section-header">
+                <span class="indicator"></span>
+                <h2 class="text-xl font-bold text-primary-dark">📊 My Statistics</h2>
+            </div>
+
+            <!-- Stats Cards Grid -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                <div class="stats-card">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-gray-500 text-sm font-medium">Total Requests</span>
+                        <i class="fas fa-file-alt text-primary text-xl"></i>
+                    </div>
+                    <div class="text-3xl font-bold text-primary-dark"><?= $total_requests ?></div>
+                    <div class="mt-2 text-xs text-gray-400">All time requests</div>
+                </div>
+
+                <div class="stats-card">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-gray-500 text-sm font-medium">Pending Requests</span>
+                        <i class="fas fa-clock text-yellow-500 text-xl"></i>
+                    </div>
+                    <div class="text-3xl font-bold text-primary-dark"><?= $pending_requests ?></div>
+                    <div class="mt-2 text-xs text-gray-400">Waiting for approval</div>
+                </div>
+
+                <div class="stats-card">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-gray-500 text-sm font-medium">My Complaints</span>
+                        <i class="fas fa-exclamation-triangle text-red-500 text-xl"></i>
+                    </div>
+                    <div class="text-3xl font-bold text-primary-dark"><?= $my_complaints ?></div>
+                    <div class="mt-2 text-xs text-gray-400">Filed reports</div>
+                </div>
+
+                <div class="stats-card">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-gray-500 text-sm font-medium">Assistance Received</span>
+                        <i class="fas fa-gift text-green-600 text-xl"></i>
+                    </div>
+                    <div class="text-3xl font-bold text-primary-dark"><?= $received_medicine + $relief_goods + $cash_assistance ?></div>
+                    <div class="mt-2 text-xs text-gray-400">Medicine • Relief • Cash</div>
+                </div>
+            </div>
+
+            <!-- Service Utilization Section -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+                <!-- My Service Utilization -->
+                <div class="demographic-card">
+                    <h3 class="font-bold text-primary-dark mb-4 flex items-center">
+                        <i class="fas fa-chart-pie text-primary mr-2"></i>
+                        My Service Utilization
+                    </h3>
+                    <div class="space-y-4">
+                        <div>
+                            <div class="flex justify-between text-sm mb-1">
+                                <span class="font-medium">Vaccination Status</span>
+                                <span class="text-primary-dark font-bold"><?= $vaccination_status ? '✅ Completed' : '❌ Not yet' ?></span>
+                            </div>
+                            <div class="progress-bar">
+                                <div class="progress-fill" style="width: <?= $vaccination_status ? '100' : '0' ?>%"></div>
                             </div>
                         </div>
-                    <?php endwhile; ?>
+                        <div>
+                            <div class="flex justify-between text-sm mb-1">
+                                <span class="font-medium">Medicine Received</span>
+                                <span class="text-primary-dark font-bold"><?= $received_medicine ?></span>
+                            </div>
+                            <div class="progress-bar">
+                                <div class="progress-fill" style="width: <?= min(($received_medicine / 5) * 100, 100) ?>%"></div>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="flex justify-between text-sm mb-1">
+                                <span class="font-medium">Relief Goods Received</span>
+                                <span class="text-primary-dark font-bold"><?= $relief_goods ?></span>
+                            </div>
+                            <div class="progress-bar">
+                                <div class="progress-fill" style="width: <?= min(($relief_goods / 5) * 100, 100) ?>%"></div>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="flex justify-between text-sm mb-1">
+                                <span class="font-medium">Cash Assistance</span>
+                                <span class="text-primary-dark font-bold"><?= $cash_assistance ?></span>
+                            </div>
+                            <div class="progress-bar">
+                                <div class="progress-fill" style="width: <?= min(($cash_assistance / 5) * 100, 100) ?>%"></div>
+                            </div>
+                        </div>
+                    </div>
                 </div>
-            <?php else: ?>
-                <div class="text-center py-8">
-                    <i class="far fa-newspaper text-gray-300 text-5xl mb-3"></i>
-                    <p class="text-gray-500 font-light">No announcements yet.</p>
+
+                <!-- Placeholder for more stats -->
+                <div class="demographic-card flex items-center justify-center">
+                    <div class="text-center">
+                        <i class="fas fa-chart-line text-primary text-5xl mb-3 opacity-50"></i>
+                        <p class="text-gray-500">More statistics coming soon</p>
+                    </div>
                 </div>
-            <?php endif; ?>
+            </div>
+
         </div>
     </div>
 
     <!-- Footer -->
-    <footer class="bg-olive text-white mt-10 py-6">
-        <div class="max-w-7xl mx-auto px-4 text-center">
-            <p class="text-olive-soft text-sm font-light">© <?= date('Y'); ?> Barangay San Roque, Marikina City. All rights reserved.</p>
+    <footer class="nav-gradient text-white py-6">
+        <div class="text-center">
+            <p class="text-white/80 text-sm">© <?php echo date('Y'); ?> Barangay San Roque, Marikina City. All rights reserved.</p>
         </div>
     </footer>
 
-    <!-- Mobile Menu Toggle Script -->
-    <script>
-        document.getElementById('mobile-menu-button').addEventListener('click', function() {
-            const menu = document.getElementById('mobile-menu');
-            menu.classList.toggle('hidden');
-        });
-
-            function confirmLogout(event) {
-                event.preventDefault();
-                if (confirm('Are you sure you want to logout?')) {
-                    window.location.href = 'logout.php';
-                }
-            }
-    </script>
 </body>
 
 </html>

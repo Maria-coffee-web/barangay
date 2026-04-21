@@ -204,9 +204,23 @@ $total_residents_count = $total_residents['total'] ?? 1; // Prevent division by 
             border-color: var(--primary);
         }
 
+        /* Para sagad sa baba ang footer */
+        html, body {
+            height: 100%;
+            margin: 0;
+            padding: 0;
+        }
+
         body {
             background-color: var(--bg-light);
             color: var(--text-dark);
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        .main-content {
+            flex: 1;
         }
 
         .nav-gradient {
@@ -454,6 +468,12 @@ $total_residents_count = $total_residents['total'] ?? 1; // Prevent division by 
             height: 200px;
             width: 100%;
         }
+
+        /* Footer full width */
+        footer {
+            width: 100%;
+            margin-top: auto;
+        }
     </style>
 </head>
 
@@ -482,21 +502,13 @@ $total_residents_count = $total_residents['total'] ?? 1; // Prevent division by 
         <?php echo ($current_page == 'dashboard.php') ? 'text-white border-b-2 border-white' : 'text-white/90 hover:text-white'; ?>">
                         Dashboard
                     </a>
-                    <a href="appointments.php" class="px-1.5 lg:px-2 py-2 text-xs lg:text-sm font-medium whitespace-nowrap transition
-        <?php echo ($current_page == 'appointments.php') ? 'text-white border-b-2 border-white' : 'text-white/90 hover:text-white'; ?>">
-                        Appointments
-                    </a>
-                    <a href="blotter.php" class="px-1.5 lg:px-2 py-2 text-xs lg:text-sm font-medium whitespace-nowrap transition
-        <?php echo ($current_page == 'blotter.php') ? 'text-white border-b-2 border-white' : 'text-white/90 hover:text-white'; ?>">
-                        Blotter
-                    </a>
-                    <a href="incidents.php" class="px-1.5 lg:px-2 py-2 text-xs lg:text-sm font-medium whitespace-nowrap transition
-        <?php echo ($current_page == 'incidents.php') ? 'text-white border-b-2 border-white' : 'text-white/90 hover:text-white'; ?>">
-                        Incidents
-                    </a>
                     <a href="announcements.php" class="px-1.5 lg:px-2 py-2 text-xs lg:text-sm font-medium whitespace-nowrap transition
         <?php echo ($current_page == 'announcements.php') ? 'text-white border-b-2 border-white' : 'text-white/90 hover:text-white'; ?>">
                         Announcements
+                    </a>
+                    <a href="residents.php" class="px-1.5 lg:px-2 py-2 text-xs lg:text-sm font-medium whitespace-nowrap transition
+        <?php echo ($current_page == 'residents.php') ? 'text-white border-b-2 border-white' : 'text-white/90 hover:text-white'; ?>">
+                        Residents
                     </a>
                     <a href="profile.php" class="px-1.5 lg:px-2 py-2 text-xs lg:text-sm font-medium whitespace-nowrap transition
         <?php echo ($current_page == 'profile.php') ? 'text-white border-b-2 border-white' : 'text-white/90 hover:text-white'; ?>">
@@ -517,462 +529,335 @@ $total_residents_count = $total_residents['total'] ?? 1; // Prevent division by 
             </div>
         </div>
     </nav>
+
     <!-- Main Content -->
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div class="main-content">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
 
-        <!-- Welcome Banner -->
-        <div class="welcome-banner mb-8">
-            <div class="flex items-center justify-between relative z-10">
-                <div>
-                    <h1 class="text-3xl font-bold mb-2">Welcome back, <?php echo htmlspecialchars($staff['first_name']); ?>! 👋</h1>
-                    <p class="text-white/90 text-lg">Here's what's happening in Barangay San Roque today.</p>
-                </div>
-                <div class="hidden md:block bg-white/20 backdrop-blur-lg rounded-full p-4">
-                    <i class="fas fa-chart-line text-4xl"></i>
-                </div>
-            </div>
-        </div>
-
-        <!-- Quick Stats Cards -->
-        <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
-            <div class="stats-card">
-                <div class="flex items-center justify-between mb-2">
-                    <div class="bg-secondary/30 rounded-full p-3">
-                        <i class="fas fa-users text-primary-dark text-xl"></i>
+            <!-- Welcome Banner -->
+            <div class="welcome-banner mb-8">
+                <div class="flex items-center justify-between relative z-10">
+                    <div>
+                        <h1 class="text-3xl font-bold mb-2">Welcome back, <?php echo htmlspecialchars($staff['first_name']); ?>! 👋</h1>
+                        <p class="text-white/90 text-lg">Here's what's happening in Barangay San Roque today.</p>
                     </div>
-                    <span class="text-3xl font-bold text-primary-dark"><?php echo $total_residents['total']; ?></span>
-                </div>
-                <p class="text-sm text-gray-500 font-medium">Total Residents</p>
-            </div>
-
-            <div class="stats-card">
-                <div class="flex items-center justify-between mb-2">
-                    <div class="bg-secondary/30 rounded-full p-3">
-                        <i class="fas fa-file-alt text-primary-dark text-xl"></i>
+                    <div class="hidden md:block bg-white/20 backdrop-blur-lg rounded-full p-4">
+                        <i class="fas fa-chart-line text-4xl"></i>
                     </div>
-                    <span class="text-3xl font-bold text-primary-dark"><?php echo $total_requests_all; ?></span>
-                </div>
-                <p class="text-sm text-gray-500 font-medium">Total Requests</p>
-                <div class="flex gap-2 mt-2 text-xs">
-                    <span class="badge badge-approved"><?php echo $approved_requests; ?> Approved</span>
-                    <span class="badge badge-pending"><?php echo $pending_requests_count; ?> Pending</span>
                 </div>
             </div>
 
-            <div class="stats-card">
-                <div class="flex items-center justify-between mb-2">
-                    <div class="bg-accent/30 rounded-full p-3">
-                        <i class="fas fa-exclamation-triangle text-primary-dark text-xl"></i>
+            <!-- Quick Actions -->
+            <div class="section-header">
+                <span class="indicator"></span>
+                <h2 class="text-xl font-bold text-primary-dark">Quick Actions</h2>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+                <a href="appointments.php" class="action-card">
+                    <div class="bg-secondary/20 rounded-full w-12 h-12 flex items-center justify-center mb-3">
+                        <i class="fas fa-calendar-check text-primary text-xl"></i>
                     </div>
-                    <span class="text-3xl font-bold text-primary-dark"><?php echo $total_incidents; ?></span>
-                </div>
-                <p class="text-sm text-gray-500 font-medium">Total Incidents</p>
-                <div class="flex gap-2 mt-2 text-xs">
-                    <span class="badge badge-resolved"><?php echo $resolved_incidents; ?> Resolved</span>
-                    <span class="badge badge-pending"><?php echo $pending_incidents_count; ?> Pending</span>
-                </div>
-            </div>
+                    <h3 class="font-bold text-primary-dark mb-1">Manage Appointments</h3>
+                    <p class="text-xs text-gray-600 mb-2"><?php echo $pending_requests_count; ?> pending</p>
+                    <span class="text-primary text-sm font-medium flex items-center group">
+                        Go <i class="fas fa-arrow-right ml-1 group-hover:translate-x-1 transition-transform"></i>
+                    </span>
+                </a>
 
-            <div class="stats-card">
-                <div class="flex items-center justify-between mb-2">
-                    <div class="bg-secondary/30 rounded-full p-3">
-                        <i class="fas fa-hand-holding-heart text-primary-dark text-xl"></i>
+                <a href="incidents.php" class="action-card">
+                    <div class="bg-accent/20 rounded-full w-12 h-12 flex items-center justify-center mb-3">
+                        <i class="fas fa-exclamation-circle text-primary text-xl"></i>
                     </div>
-                    <span class="text-3xl font-bold text-primary-dark"><?php echo $medicine_received + $relief_goods + $cash_assistance; ?></span>
-                </div>
-                <p class="text-sm text-gray-500 font-medium">Total Assistance</p>
-                <div class="flex gap-2 mt-2 text-xs">
-                    <span class="badge bg-green-100 text-green-700"><?php echo $medicine_received; ?> Medicine</span>
-                    <span class="badge bg-orange-100 text-orange-700"><?php echo $relief_goods; ?> Relief</span>
-                </div>
+                    <h3 class="font-bold text-primary-dark mb-1">Manage Incidents</h3>
+                    <p class="text-xs text-gray-600 mb-2"><?php echo $pending_incidents_count; ?> pending</p>
+                    <span class="text-primary text-sm font-medium flex items-center group">
+                        Go <i class="fas fa-arrow-right ml-1 group-hover:translate-x-1 transition-transform"></i>
+                    </span>
+                </a>
+
+                <a href="blotter.php" class="action-card">
+                    <div class="bg-accent/20 rounded-full w-12 h-12 flex items-center justify-center mb-3">
+                        <i class="fas fa-users text-primary text-xl"></i>
+                    </div>
+                    <h3 class="font-bold text-primary-dark mb-1">Manage Blotter</h3>
+                    <p class="text-xs text-gray-600 mb-2"><?php echo $total_residents['total']; ?> total</p>
+                    <span class="text-primary text-sm font-medium flex items-center group">
+                        Go <i class="fas fa-arrow-right ml-1 group-hover:translate-x-1 transition-transform"></i>
+                    </span>
+                </a>
+
+                <a href="service_utilization.php" class="action-card">
+                    <div class="bg-accent/20 rounded-full w-12 h-12 flex items-center justify-center mb-3">
+                        <i class="fas fa-users text-primary text-xl"></i>
+                    </div>
+                    <h3 class="font-bold text-primary-dark mb-1">Service Utilization</h3>
+                    <p class="text-xs text-gray-600 mb-2"><?php echo $total_residents['total']; ?> total</p>
+                    <span class="text-primary text-sm font-medium flex items-center group">
+                        Go <i class="fas fa-arrow-right ml-1 group-hover:translate-x-1 transition-transform"></i>
+                    </span>
+                </a>
             </div>
-        </div>
 
-        <!-- What's Happening Section -->
-        <div class="section-header">
-            <span class="indicator"></span>
-            <h2 class="text-xl font-bold text-primary-dark">📊 What's Happening in Barangay San Roque</h2>
-        </div>
+            <!-- What's Happening Section -->
+            <div class="section-header">
+                <span class="indicator"></span>
+                <h2 class="text-xl font-bold text-primary-dark">📊 What's Happening in Barangay San Roque</h2>
+            </div>
 
-        <!-- Demographics and Service Statistics Grid -->
-        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
+            <!-- Demographics and Service Statistics Grid -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
 
-            <!-- Gender Demographics -->
-            <div class="demographic-card">
-                <h3 class="font-bold text-primary-dark mb-4 flex items-center">
-                    <i class="fas fa-venus-mars text-primary mr-2"></i>
-                    Gender Distribution
-                </h3>
-                <?php if ($male_count > 0 || $female_count > 0): ?>
+                <!-- Gender Demographics -->
+                <div class="demographic-card">
+                    <h3 class="font-bold text-primary-dark mb-4 flex items-center">
+                        <i class="fas fa-venus-mars text-primary mr-2"></i>
+                        Gender Distribution
+                    </h3>
+                    <?php if ($male_count > 0 || $female_count > 0): ?>
+                        <div class="space-y-4">
+                            <div>
+                                <div class="flex justify-between text-sm mb-1">
+                                    <span class="font-medium">Male</span>
+                                    <span class="text-primary-dark font-bold"><?php echo $male_count; ?></span>
+                                </div>
+                                <div class="progress-bar">
+                                    <div class="progress-fill" style="width: <?php echo $total_residents_count > 0 ? ($male_count / $total_residents_count * 100) : 0; ?>%"></div>
+                                </div>
+                            </div>
+                            <div>
+                                <div class="flex justify-between text-sm mb-1">
+                                    <span class="font-medium">Female</span>
+                                    <span class="text-primary-dark font-bold"><?php echo $female_count; ?></span>
+                                </div>
+                                <div class="progress-bar">
+                                    <div class="progress-fill" style="width: <?php echo $total_residents_count > 0 ? ($female_count / $total_residents_count * 100) : 0; ?>%"></div>
+                                </div>
+                            </div>
+                        </div>
+                    <?php else: ?>
+                        <p class="text-gray-500 text-sm">No gender data available</p>
+                    <?php endif; ?>
+                </div>
+
+                <!-- Service Utilization -->
+                <div class="demographic-card">
+                    <h3 class="font-bold text-primary-dark mb-4 flex items-center">
+                        <i class="fas fa-hand-holding-heart text-primary mr-2"></i>
+                        Service Utilization
+                    </h3>
                     <div class="space-y-4">
                         <div>
                             <div class="flex justify-between text-sm mb-1">
-                                <span class="font-medium">Male</span>
-                                <span class="text-primary-dark font-bold"><?php echo $male_count; ?></span>
+                                <span class="font-medium">Vaccinated</span>
+                                <span class="text-primary-dark font-bold"><?php echo $vaccinated_count; ?></span>
                             </div>
                             <div class="progress-bar">
-                                <div class="progress-fill" style="width: <?php echo $total_residents_count > 0 ? ($male_count / $total_residents_count * 100) : 0; ?>%"></div>
+                                <div class="progress-fill" style="width: <?php echo $total_residents_count > 0 ? ($vaccinated_count / $total_residents_count * 100) : 0; ?>%"></div>
                             </div>
                         </div>
                         <div>
                             <div class="flex justify-between text-sm mb-1">
-                                <span class="font-medium">Female</span>
-                                <span class="text-primary-dark font-bold"><?php echo $female_count; ?></span>
+                                <span class="font-medium">Medicine Received</span>
+                                <span class="text-primary-dark font-bold"><?php echo $medicine_received; ?></span>
                             </div>
                             <div class="progress-bar">
-                                <div class="progress-fill" style="width: <?php echo $total_residents_count > 0 ? ($female_count / $total_residents_count * 100) : 0; ?>%"></div>
+                                <div class="progress-fill" style="width: <?php echo $total_residents_count > 0 ? ($medicine_received / $total_residents_count * 100) : 0; ?>%"></div>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="flex justify-between text-sm mb-1">
+                                <span class="font-medium">Relief Goods</span>
+                                <span class="text-primary-dark font-bold"><?php echo $relief_goods; ?></span>
+                            </div>
+                            <div class="progress-bar">
+                                <div class="progress-fill" style="width: <?php echo $total_residents_count > 0 ? ($relief_goods / $total_residents_count * 100) : 0; ?>%"></div>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="flex justify-between text-sm mb-1">
+                                <span class="font-medium">Cash Assistance</span>
+                                <span class="text-primary-dark font-bold"><?php echo $cash_assistance; ?></span>
+                            </div>
+                            <div class="progress-bar">
+                                <div class="progress-fill" style="width: <?php echo $total_residents_count > 0 ? ($cash_assistance / $total_residents_count * 100) : 0; ?>%"></div>
                             </div>
                         </div>
                     </div>
-                <?php else: ?>
-                    <p class="text-gray-500 text-sm">No gender data available</p>
-                <?php endif; ?>
-            </div>
+                </div>
 
-            <!-- Service Utilization -->
-            <div class="demographic-card">
-                <h3 class="font-bold text-primary-dark mb-4 flex items-center">
-                    <i class="fas fa-hand-holding-heart text-primary mr-2"></i>
-                    Service Utilization
-                </h3>
-                <div class="space-y-4">
-                    <div>
-                        <div class="flex justify-between text-sm mb-1">
-                            <span class="font-medium">Vaccinated</span>
-                            <span class="text-primary-dark font-bold"><?php echo $vaccinated_count; ?></span>
+                <!-- Quick Stats Summary -->
+                <div class="demographic-card">
+                    <h3 class="font-bold text-primary-dark mb-4 flex items-center">
+                        <i class="fas fa-chart-pie text-primary mr-2"></i>
+                        Summary
+                    </h3>
+                    <div class="space-y-3">
+                        <div class="flex justify-between items-center p-3 bg-secondary/10 rounded-lg">
+                            <span class="font-medium">Total Residents</span>
+                            <span class="text-2xl font-bold text-primary-dark"><?php echo $total_residents['total']; ?></span>
                         </div>
-                        <div class="progress-bar">
-                            <div class="progress-fill" style="width: <?php echo $total_residents_count > 0 ? ($vaccinated_count / $total_residents_count * 100) : 0; ?>%"></div>
+                        <div class="flex justify-between items-center p-3 bg-accent/10 rounded-lg">
+                            <span class="font-medium">Active Requests</span>
+                            <span class="text-2xl font-bold text-primary-dark"><?php echo $pending_requests_count; ?></span>
                         </div>
-                    </div>
-                    <div>
-                        <div class="flex justify-between text-sm mb-1">
-                            <span class="font-medium">Medicine Received</span>
-                            <span class="text-primary-dark font-bold"><?php echo $medicine_received; ?></span>
+                        <div class="flex justify-between items-center p-3 bg-secondary/10 rounded-lg">
+                            <span class="font-medium">Active Incidents</span>
+                            <span class="text-2xl font-bold text-primary-dark"><?php echo $pending_incidents_count; ?></span>
                         </div>
-                        <div class="progress-bar">
-                            <div class="progress-fill" style="width: <?php echo $total_residents_count > 0 ? ($medicine_received / $total_residents_count * 100) : 0; ?>%"></div>
-                        </div>
-                    </div>
-                    <div>
-                        <div class="flex justify-between text-sm mb-1">
-                            <span class="font-medium">Relief Goods</span>
-                            <span class="text-primary-dark font-bold"><?php echo $relief_goods; ?></span>
-                        </div>
-                        <div class="progress-bar">
-                            <div class="progress-fill" style="width: <?php echo $total_residents_count > 0 ? ($relief_goods / $total_residents_count * 100) : 0; ?>%"></div>
-                        </div>
-                    </div>
-                    <div>
-                        <div class="flex justify-between text-sm mb-1">
-                            <span class="font-medium">Cash Assistance</span>
-                            <span class="text-primary-dark font-bold"><?php echo $cash_assistance; ?></span>
-                        </div>
-                        <div class="progress-bar">
-                            <div class="progress-fill" style="width: <?php echo $total_residents_count > 0 ? ($cash_assistance / $total_residents_count * 100) : 0; ?>%"></div>
+                        <div class="flex justify-between items-center p-3 bg-accent/10 rounded-lg">
+                            <span class="font-medium">Total Assistance</span>
+                            <span class="text-2xl font-bold text-primary-dark"><?php echo $medicine_received + $relief_goods + $cash_assistance; ?></span>
                         </div>
                     </div>
                 </div>
             </div>
 
-            <!-- Quick Stats Summary -->
-            <div class="demographic-card">
-                <h3 class="font-bold text-primary-dark mb-4 flex items-center">
-                    <i class="fas fa-chart-pie text-primary mr-2"></i>
-                    Summary
-                </h3>
-                <div class="space-y-3">
-                    <div class="flex justify-between items-center p-3 bg-secondary/10 rounded-lg">
-                        <span class="font-medium">Total Residents</span>
-                        <span class="text-2xl font-bold text-primary-dark"><?php echo $total_residents['total']; ?></span>
+            <!-- Charts Row -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+                <!-- Monthly Requests Chart -->
+                <div class="content-card">
+                    <h3 class="font-bold text-primary-dark mb-4 flex items-center">
+                        <i class="fas fa-chart-line text-primary mr-2"></i>
+                        Monthly Requests
+                    </h3>
+                    <div class="chart-container">
+                        <canvas id="requestsChart"></canvas>
                     </div>
-                    <div class="flex justify-between items-center p-3 bg-accent/10 rounded-lg">
-                        <span class="font-medium">Active Requests</span>
-                        <span class="text-2xl font-bold text-primary-dark"><?php echo $pending_requests_count; ?></span>
-                    </div>
-                    <div class="flex justify-between items-center p-3 bg-secondary/10 rounded-lg">
-                        <span class="font-medium">Active Incidents</span>
-                        <span class="text-2xl font-bold text-primary-dark"><?php echo $pending_incidents_count; ?></span>
-                    </div>
-                    <div class="flex justify-between items-center p-3 bg-accent/10 rounded-lg">
-                        <span class="font-medium">Total Assistance</span>
-                        <span class="text-2xl font-bold text-primary-dark"><?php echo $medicine_received + $relief_goods + $cash_assistance; ?></span>
+                </div>
+
+                <!-- Monthly Incidents Chart -->
+                <div class="content-card">
+                    <h3 class="font-bold text-primary-dark mb-4 flex items-center">
+                        <i class="fas fa-chart-bar text-primary mr-2"></i>
+                        Monthly Incidents
+                    </h3>
+                    <div class="chart-container">
+                        <canvas id="incidentsChart"></canvas>
                     </div>
                 </div>
             </div>
+
         </div>
+    </div>
 
-        <!-- Charts Row -->
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
-            <!-- Monthly Requests Chart -->
-            <div class="content-card">
-                <h3 class="font-bold text-primary-dark mb-4 flex items-center">
-                    <i class="fas fa-chart-line text-primary mr-2"></i>
-                    Monthly Requests
-                </h3>
-                <div class="chart-container">
-                    <canvas id="requestsChart"></canvas>
-                </div>
-            </div>
-
-            <!-- Monthly Incidents Chart -->
-            <div class="content-card">
-                <h3 class="font-bold text-primary-dark mb-4 flex items-center">
-                    <i class="fas fa-chart-bar text-primary mr-2"></i>
-                    Monthly Incidents
-                </h3>
-                <div class="chart-container">
-                    <canvas id="incidentsChart"></canvas>
-                </div>
-            </div>
+    <!-- Footer - Full width gradient -->
+    <footer class="nav-gradient text-white py-6">
+        <div class="text-center">
+            <p class="text-white/80 text-sm">© <?php echo date('Y'); ?> Barangay San Roque, Marikina City. All rights reserved.</p>
         </div>
+    </footer>
 
-        <!-- Quick Actions -->
-        <div class="section-header">
-            <span class="indicator"></span>
-            <h2 class="text-xl font-bold text-primary-dark">Quick Actions</h2>
-        </div>
-
-        <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
-            <a href="appointments.php" class="action-card">
-                <div class="bg-secondary/20 rounded-full w-12 h-12 flex items-center justify-center mb-3">
-                    <i class="fas fa-calendar-check text-primary text-xl"></i>
-                </div>
-                <h3 class="font-bold text-primary-dark mb-1">Manage Appointments</h3>
-                <p class="text-xs text-gray-600 mb-2"><?php echo $pending_requests_count; ?> pending</p>
-                <span class="text-primary text-sm font-medium flex items-center group">
-                    Go <i class="fas fa-arrow-right ml-1 group-hover:translate-x-1 transition-transform"></i>
-                </span>
-            </a>
-
-            <a href="blotter.php" class="action-card">
-                <div class="bg-accent/20 rounded-full w-12 h-12 flex items-center justify-center mb-3">
-                    <i class="fas fa-exclamation-circle text-primary text-xl"></i>
-                </div>
-                <h3 class="font-bold text-primary-dark mb-1">Manage Incidents</h3>
-                <p class="text-xs text-gray-600 mb-2"><?php echo $pending_incidents_count; ?> pending</p>
-                <span class="text-primary text-sm font-medium flex items-center group">
-                    Go <i class="fas fa-arrow-right ml-1 group-hover:translate-x-1 transition-transform"></i>
-                </span>
-            </a>
-
-            <a href="announcements.php" class="action-card">
-                <div class="bg-secondary/20 rounded-full w-12 h-12 flex items-center justify-center mb-3">
-                    <i class="fas fa-bullhorn text-primary text-xl"></i>
-                </div>
-                <h3 class="font-bold text-primary-dark mb-1">Post Announcements</h3>
-                <p class="text-xs text-gray-600 mb-2">Create new announcement</p>
-                <span class="text-primary text-sm font-medium flex items-center group">
-                    Go <i class="fas fa-arrow-right ml-1 group-hover:translate-x-1 transition-transform"></i>
-                </span>
-            </a>
-
-            <a href="residents.php" class="action-card">
-                <div class="bg-accent/20 rounded-full w-12 h-12 flex items-center justify-center mb-3">
-                    <i class="fas fa-users text-primary text-xl"></i>
-                </div>
-                <h3 class="font-bold text-primary-dark mb-1">View Residents</h3>
-                <p class="text-xs text-gray-600 mb-2"><?php echo $total_residents['total']; ?> total</p>
-                <span class="text-primary text-sm font-medium flex items-center group">
-                    Go <i class="fas fa-arrow-right ml-1 group-hover:translate-x-1 transition-transform"></i>
-                </span>
-            </a>
-        </div>
-
-        <!-- Recent Activity Feed -->
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
-            <!-- Activity Timeline -->
-            <div class="content-card">
-                <div class="section-header mb-4">
-                    <span class="indicator"></span>
-                    <h2 class="text-lg font-bold text-primary-dark flex items-center">
-                        <i class="fas fa-clock text-primary mr-2"></i>
-                        Recent Activity
-                    </h2>
-                </div>
-
-                <?php if ($recent_activities && $recent_activities->num_rows > 0): ?>
-                    <div class="space-y-1">
-                        <?php while ($activity = $recent_activities->fetch_assoc()): ?>
-                            <div class="activity-item">
-                                <div class="activity-icon <?php echo $activity['type'] == 'request' ? 'bg-secondary/20' : 'bg-accent/20'; ?>">
-                                    <i class="fas <?php echo $activity['type'] == 'request' ? 'fa-file-alt' : 'fa-exclamation-triangle'; ?> text-primary"></i>
-                                </div>
-                                <div class="flex-1">
-                                    <div class="flex justify-between items-start">
-                                        <div>
-                                            <p class="font-medium text-sm text-primary-dark">
-                                                <?php echo htmlspecialchars($activity['first_name'] . ' ' . $activity['last_name']); ?>
-                                            </p>
-                                            <p class="text-xs text-gray-600">
-                                                <?php echo htmlspecialchars($activity['item']); ?>
-                                            </p>
-                                        </div>
-                                        <span class="badge <?php
-                                                            echo $activity['status'] == 'pending' ? 'badge-pending' : ($activity['status'] == 'approved' || $activity['status'] == 'resolved' ? 'badge-approved' : ($activity['status'] == 'investigating' ? 'badge-investigating' : 'bg-gray-100'));
-                                                            ?>">
-                                            <?php echo ucfirst($activity['status']); ?>
-                                        </span>
-                                    </div>
-                                    <p class="text-xs text-gray-400 mt-1">
-                                        <i class="far fa-clock mr-1"></i>
-                                        <?php echo date('M d, Y h:i A', strtotime($activity['activity_date'])); ?>
-                                    </p>
-                                </div>
-                            </div>
-                        <?php endwhile; ?>
-                    </div>
-                <?php else: ?>
-                    <p class="text-gray-500 text-center py-4">No recent activity</p>
-                <?php endif; ?>
-            </div>
-
-            <!-- Announcements Section -->
-            <div class="content-card">
-                <div class="section-header mb-4">
-                    <span class="indicator"></span>
-                    <h2 class="text-lg font-bold text-primary-dark flex items-center">
-                        <i class="fas fa-bullhorn text-primary mr-2"></i>
-                        Latest Announcements
-                    </h2>
-                    <a href="announcements.php" class="ml-auto text-primary hover:text-primary-dark text-sm font-medium">View All</a>
-                </div>
-
-                <?php if ($announcements && $announcements->num_rows > 0): ?>
-                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-                        <?php while ($row = $announcements->fetch_assoc()): ?>
-                            <div class="border-l-4 border-primary pl-4 py-2 hover:bg-secondary/10 rounded-r-lg transition">
-                                <h3 class="font-semibold text-primary-dark"><?php echo htmlspecialchars($row['title']); ?></h3>
-                                <p class="text-sm text-gray-600"><?php echo substr(htmlspecialchars($row['content']), 0, 100); ?>...</p>
-                                <p class="text-xs text-gray-400 mt-1">
-                                    <i class="far fa-calendar mr-1"></i> <?php echo date('F j, Y', strtotime($row['created_at'])); ?>
-                                </p>
-                            </div>
-                        <?php endwhile; ?>
-                    </div>
-                <?php else: ?>
-                    <p class="text-gray-500 text-center py-4">No announcements yet</p>
-                <?php endif; ?>
-            </div>
-        </div>
-
-        <!-- Footer -->
-        <footer class="bg-white border-t mt-10 py-6">
-            <div class="max-w-7xl mx-auto px-4 text-center">
-                <p class="text-gray-500 text-sm">© <?php echo date('Y'); ?> Barangay San Roque - Staff Portal</p>
-            </div>
-        </footer>
-
-        <script>
-            // Prepare data for charts
-            const requestsMonths = <?php
-                                    $months = [];
-                                    if ($monthly_requests) {
-                                        while ($row = $monthly_requests->fetch_assoc()) {
-                                            $months[] = $row['month'];
-                                        }
-                                        $monthly_requests->data_seek(0);
+    <script>
+        // Prepare data for charts
+        const requestsMonths = <?php
+                                $months = [];
+                                if ($monthly_requests) {
+                                    while ($row = $monthly_requests->fetch_assoc()) {
+                                        $months[] = $row['month'];
                                     }
-                                    echo json_encode($months);
-                                    ?>;
+                                    $monthly_requests->data_seek(0);
+                                }
+                                echo json_encode($months);
+                                ?>;
 
-            const requestsData = <?php
-                                    $values = [];
-                                    if ($monthly_requests) {
-                                        while ($row = $monthly_requests->fetch_assoc()) {
-                                            $values[] = $row['total'];
-                                        }
+        const requestsData = <?php
+                                $values = [];
+                                if ($monthly_requests) {
+                                    while ($row = $monthly_requests->fetch_assoc()) {
+                                        $values[] = $row['total'];
                                     }
-                                    echo json_encode($values);
-                                    ?>;
+                                }
+                                echo json_encode($values);
+                                ?>;
 
-            const incidentsMonths = <?php
-                                    $months = [];
-                                    if ($monthly_incidents) {
-                                        while ($row = $monthly_incidents->fetch_assoc()) {
-                                            $months[] = $row['month'];
-                                        }
-                                        $monthly_incidents->data_seek(0);
+        const incidentsMonths = <?php
+                                $months = [];
+                                if ($monthly_incidents) {
+                                    while ($row = $monthly_incidents->fetch_assoc()) {
+                                        $months[] = $row['month'];
                                     }
-                                    echo json_encode($months);
-                                    ?>;
+                                    $monthly_incidents->data_seek(0);
+                                }
+                                echo json_encode($months);
+                                ?>;
 
-            const incidentsData = <?php
-                                    $values = [];
-                                    if ($monthly_incidents) {
-                                        while ($row = $monthly_incidents->fetch_assoc()) {
-                                            $values[] = $row['total'];
-                                        }
+        const incidentsData = <?php
+                                $values = [];
+                                if ($monthly_incidents) {
+                                    while ($row = $monthly_incidents->fetch_assoc()) {
+                                        $values[] = $row['total'];
                                     }
-                                    echo json_encode($values);
-                                    ?>;
+                                }
+                                echo json_encode($values);
+                                ?>;
 
-            // Requests Chart
-            const ctx1 = document.getElementById('requestsChart').getContext('2d');
-            new Chart(ctx1, {
-                type: 'line',
-                data: {
-                    labels: requestsMonths,
-                    datasets: [{
-                        label: 'Number of Requests',
-                        data: requestsData,
-                        borderColor: '#46953D',
-                        backgroundColor: 'rgba(70, 149, 61, 0.1)',
-                        tension: 0.4,
-                        fill: true
-                    }]
+        // Requests Chart
+        const ctx1 = document.getElementById('requestsChart').getContext('2d');
+        new Chart(ctx1, {
+            type: 'line',
+            data: {
+                labels: requestsMonths,
+                datasets: [{
+                    label: 'Number of Requests',
+                    data: requestsData,
+                    borderColor: '#46953D',
+                    backgroundColor: 'rgba(70, 149, 61, 0.1)',
+                    tension: 0.4,
+                    fill: true
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        display: false
+                    }
                 },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    plugins: {
-                        legend: {
-                            display: false
-                        }
-                    },
-                    scales: {
-                        y: {
-                            beginAtZero: true,
-                            ticks: {
-                                stepSize: 1
-                            }
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            stepSize: 1
                         }
                     }
                 }
-            });
+            }
+        });
 
-            // Incidents Chart
-            const ctx2 = document.getElementById('incidentsChart').getContext('2d');
-            new Chart(ctx2, {
-                type: 'bar',
-                data: {
-                    labels: incidentsMonths,
-                    datasets: [{
-                        label: 'Number of Incidents',
-                        data: incidentsData,
-                        backgroundColor: '#82D1C5',
-                        borderRadius: 6
-                    }]
+        // Incidents Chart
+        const ctx2 = document.getElementById('incidentsChart').getContext('2d');
+        new Chart(ctx2, {
+            type: 'bar',
+            data: {
+                labels: incidentsMonths,
+                datasets: [{
+                    label: 'Number of Incidents',
+                    data: incidentsData,
+                    backgroundColor: '#82D1C5',
+                    borderRadius: 6
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        display: false
+                    }
                 },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    plugins: {
-                        legend: {
-                            display: false
-                        }
-                    },
-                    scales: {
-                        y: {
-                            beginAtZero: true,
-                            ticks: {
-                                stepSize: 1
-                            }
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            stepSize: 1
                         }
                     }
                 }
-            });
-        </script>
+            }
+        });
+    </script>
 </body>
 
 </html>

@@ -67,8 +67,14 @@ if (isset($_POST['update_profile'])) {
     $success = "Profile updated successfully!";
 }
 
-// Get user data (including all registration fields)
-$user = $conn->query("SELECT u.*, rp.* FROM users u LEFT JOIN resident_profiles rp ON u.id=rp.user_id WHERE u.id=$user_id")->fetch_assoc();
+// Get user data (including vaccination_status)
+$user = $conn->query("SELECT u.*, rp.*, rp.vaccination_status 
+                      FROM users u 
+                      LEFT JOIN resident_profiles rp ON u.id = rp.user_id 
+                      WHERE u.id = $user_id")->fetch_assoc();
+
+// Set vaccination_status variable
+$vaccination_status = $user['vaccination_status'] ?? 0;
 
 // Get all resident data from registration
 $full_name = $user['first_name'] . ' ' . $user['last_name'];
@@ -107,49 +113,19 @@ $nav_user = $stmt->get_result()->fetch_assoc();
             --gray-soft: #E2E8F0;
         }
 
-        .bg-olive {
-            background-color: var(--olive);
-        }
-
-        .bg-olive-light {
-            background-color: var(--olive-light);
-        }
-
-        .bg-olive-soft {
-            background-color: var(--olive-soft);
-        }
-
-        .text-olive {
-            color: var(--olive);
-        }
-
-        .text-olive-light {
-            color: var(--olive-light);
-        }
-
-        .border-olive {
-            border-color: var(--olive);
-        }
-
-        .hover\:bg-olive-dark:hover {
-            background-color: #3D4F23;
-        }
+        .bg-olive { background-color: var(--olive); }
+        .bg-olive-light { background-color: var(--olive-light); }
+        .bg-olive-soft { background-color: var(--olive-soft); }
+        .text-olive { color: var(--olive); }
+        .text-olive-light { color: var(--olive-light); }
+        .border-olive { border-color: var(--olive); }
+        .hover\:bg-olive-dark:hover { background-color: #3D4F23; }
 
         /* Navigation */
-        .nav-olive {
-            background-color: var(--olive);
-            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
-        }
+        .nav-olive { background-color: var(--olive); box-shadow: 0 4px 20px rgba(0,0,0,0.1); }
 
         /* Logo circle */
-        .logo-circle {
-            width: 40px;
-            height: 40px;
-            border-radius: 50%;
-            object-fit: cover;
-            border: 2px solid white;
-            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-        }
+        .logo-circle { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; border: 2px solid white; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
 
         /* Page header */
         .page-header {
@@ -161,7 +137,6 @@ $nav_user = $stmt->get_result()->fetch_assoc();
             overflow: hidden;
             margin-bottom: 2rem;
         }
-
         .page-header::before {
             content: '';
             position: absolute;
@@ -182,7 +157,6 @@ $nav_user = $stmt->get_result()->fetch_assoc();
             position: relative;
             overflow: hidden;
         }
-
         .profile-card::after {
             content: '';
             position: absolute;
@@ -201,198 +175,62 @@ $nav_user = $stmt->get_result()->fetch_assoc();
         }
 
         /* Profile photo */
-        .profile-photo-container {
-            position: relative;
-            width: 150px;
-            height: 150px;
-            margin: -75px auto 1rem;
-        }
-
+        .profile-photo-container { position: relative; width: 150px; height: 150px; margin: -75px auto 1rem; }
         .profile-photo {
-            width: 150px;
-            height: 150px;
-            border-radius: 50%;
-            object-fit: cover;
-            border: 4px solid white;
-            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
-            cursor: pointer;
-            transition: all 0.3s ease;
+            width: 150px; height: 150px; border-radius: 50%; object-fit: cover; border: 4px solid white;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2); cursor: pointer; transition: all 0.3s ease;
         }
-
-        .profile-photo:hover {
-            transform: scale(1.05);
-            box-shadow: 0 20px 30px rgba(85, 107, 47, 0.3);
-        }
-
-        .photo-label {
-            display: block;
-            width: 150px;
-            height: 150px;
-            margin: -75px auto 1rem;
-            cursor: pointer;
-            position: relative;
-        }
-
-        #profile_photo {
-            display: none;
-        }
-
+        .profile-photo:hover { transform: scale(1.05); box-shadow: 0 20px 30px rgba(85,107,47,0.3); }
+        .photo-label { display: block; width: 150px; height: 150px; margin: -75px auto 1rem; cursor: pointer; position: relative; }
+        #profile_photo { display: none; }
         .photo-overlay {
-            position: absolute;
-            bottom: 0;
-            right: 0;
-            background: var(--olive);
-            color: white;
-            width: 40px;
-            height: 40px;
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            border: 3px solid white;
-            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+            position: absolute; bottom: 0; right: 0; background: var(--olive); color: white;
+            width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+            border: 3px solid white; box-shadow: 0 4px 10px rgba(0,0,0,0.2);
         }
 
         /* Form elements */
-        .form-input,
-        .form-textarea {
-            width: 100%;
-            padding: 0.75rem 1rem;
-            border: 1px solid var(--gray-soft);
-            border-radius: 12px;
-            transition: all 0.3s;
-            font-size: 0.95rem;
-            background: white;
+        .form-input, .form-textarea {
+            width: 100%; padding: 0.75rem 1rem; border: 1px solid var(--gray-soft); border-radius: 12px;
+            transition: all 0.3s; font-size: 0.95rem; background: white;
         }
-
-        .form-input:focus,
-        .form-textarea:focus {
-            outline: none;
-            border-color: var(--olive);
-            box-shadow: 0 0 0 3px rgba(85, 107, 47, 0.1);
-        }
-
-        .form-input.readonly,
-        .form-textarea.readonly {
-            background: var(--bg-light);
-            cursor: not-allowed;
-        }
-
-        .form-label {
-            display: block;
-            font-weight: 600;
-            color: var(--text-dark);
-            margin-bottom: 0.5rem;
-            font-size: 0.95rem;
-        }
+        .form-input:focus, .form-textarea:focus { outline: none; border-color: var(--olive); box-shadow: 0 0 0 3px rgba(85,107,47,0.1); }
+        .form-input.readonly, .form-textarea.readonly { background: var(--bg-light); cursor: not-allowed; }
+        .form-label { display: block; font-weight: 600; color: var(--text-dark); margin-bottom: 0.5rem; font-size: 0.95rem; }
 
         /* Buttons */
         .btn-primary {
-            background: var(--olive);
-            color: white;
-            padding: 0.75rem 2rem;
-            border-radius: 12px;
-            font-weight: 600;
-            transition: all 0.3s;
-            display: inline-flex;
-            align-items: center;
-            border: none;
-            cursor: pointer;
+            background: var(--olive); color: white; padding: 0.75rem 2rem; border-radius: 12px;
+            font-weight: 600; transition: all 0.3s; display: inline-flex; align-items: center; border: none; cursor: pointer;
         }
-
-        .btn-primary:hover {
-            background: var(--olive-light);
-            transform: translateY(-2px);
-            box-shadow: 0 10px 20px rgba(85, 107, 47, 0.2);
-        }
-
+        .btn-primary:hover { background: var(--olive-light); transform: translateY(-2px); box-shadow: 0 10px 20px rgba(85,107,47,0.2); }
         .btn-outline {
-            background: white;
-            color: var(--olive);
-            padding: 0.75rem 2rem;
-            border-radius: 12px;
-            font-weight: 600;
-            transition: all 0.3s;
-            display: inline-flex;
-            align-items: center;
-            border: 2px solid var(--olive);
+            background: white; color: var(--olive); padding: 0.75rem 2rem; border-radius: 12px;
+            font-weight: 600; transition: all 0.3s; display: inline-flex; align-items: center; border: 2px solid var(--olive);
         }
-
-        .btn-outline:hover {
-            background: var(--olive-soft);
-            transform: translateY(-2px);
-        }
+        .btn-outline:hover { background: var(--olive-soft); transform: translateY(-2px); }
 
         /* Navigation links */
-        .nav-link {
-            position: relative;
-            font-weight: 500;
-            transition: all 0.3s ease;
-            color: rgba(255, 255, 255, 0.9);
-        }
-
-        .nav-link:hover {
-            color: white;
-        }
-
-        .nav-link.active {
-            color: white;
-            font-weight: 600;
-            border-bottom: 2px solid white;
-            padding-bottom: 0.25rem;
-        }
+        .nav-link { position: relative; font-weight: 500; transition: all 0.3s ease; color: rgba(255,255,255,0.9); }
+        .nav-link:hover { color: white; }
+        .nav-link.active { color: white; font-weight: 600; border-bottom: 2px solid white; padding-bottom: 0.25rem; }
 
         /* Button logout */
-        .btn-logout {
-            background: rgba(255, 255, 255, 0.2);
-            backdrop-filter: blur(5px);
-            padding: 0.5rem 1rem;
-            border-radius: 8px;
-            transition: all 0.3s;
-            color: white;
-            display: flex;
-            align-items: center;
-        }
-
-        .btn-logout:hover {
-            background: rgba(255, 255, 255, 0.3);
-        }
+        .btn-logout { background: rgba(255,255,255,0.2); backdrop-filter: blur(5px); padding: 0.5rem 1rem; border-radius: 8px; transition: all 0.3s; color: white; display: flex; align-items: center; }
+        .btn-logout:hover { background: rgba(255,255,255,0.3); }
 
         /* Alert messages */
-        .alert-success {
-            background: #D1FAE5;
-            border: 1px solid #A7F3D0;
-            color: #065F46;
-            padding: 1rem;
-            border-radius: 12px;
-            margin-bottom: 1rem;
-            display: flex;
-            align-items: center;
-        }
-
-        .alert-error {
-            background: #FEE2E2;
-            border: 1px solid #FECACA;
-            color: #991B1B;
-            padding: 1rem;
-            border-radius: 12px;
-            margin-bottom: 1rem;
-            display: flex;
-            align-items: center;
-        }
+        .alert-success { background: #D1FAE5; border: 1px solid #A7F3D0; color: #065F46; padding: 1rem; border-radius: 12px; margin-bottom: 1rem; display: flex; align-items: center; }
+        .alert-error { background: #FEE2E2; border: 1px solid #FECACA; color: #991B1B; padding: 1rem; border-radius: 12px; margin-bottom: 1rem; display: flex; align-items: center; }
 
         /* Info card */
-        .info-card {
-            background: var(--bg-light);
-            border-radius: 12px;
-            padding: 1rem;
-            border: 1px solid var(--gray-soft);
-        }
-
-        /* Read-only cursor */
-        .cursor-not-allowed {
-            cursor: not-allowed;
-        }
+        .info-card { background: var(--bg-light); border-radius: 12px; padding: 1rem; border: 1px solid var(--gray-soft); }
+        .cursor-not-allowed { cursor: not-allowed; }
+        
+        /* Status badge */
+        .status-badge { padding: 0.25rem 0.75rem; border-radius: 30px; font-size: 0.75rem; font-weight: 600; display: inline-block; }
+        .status-active { background: #D1FAE5; color: #065F46; }
+        .status-inactive { background: #FEE2E2; color: #991B1B; }
     </style>
 </head>
 
@@ -402,46 +240,32 @@ $nav_user = $stmt->get_result()->fetch_assoc();
     <nav class="nav-olive text-white shadow-lg sticky top-0 z-50">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="flex justify-between items-center h-16">
-                <!-- Logo and Brand -->
                 <div class="flex items-center space-x-3">
                     <img src="../assets/images/logo.jpg" alt="Logo" class="logo-circle">
                     <span class="text-xl font-extrabold tracking-tight text-white">Barangay San Roque</span>
                 </div>
 
-                <?php
-                // Tukuyin ang kasalukuyang page filename
-                $current_page = basename($_SERVER['PHP_SELF']);
-                ?>
+                <?php $current_page = basename($_SERVER['PHP_SELF']); ?>
 
-                <!-- Desktop Menu - CENTERED (flex-1 with justify-center) -->
                 <div class="hidden md:flex items-center justify-center flex-1 space-x-1 lg:space-x-2 xl:space-x-4">
                     <a href="dashboard.php" class="px-2 lg:px-3 py-2 text-xs lg:text-sm font-medium whitespace-nowrap transition
                     <?php echo ($current_page == 'dashboard.php') ? 'text-white border-b-2 border-white' : 'text-white/90 hover:text-white'; ?>">
-                        Home
-                    </a>
-                    <a href="announcements.php" class="px-2 lg:px-3 py-2 text-xs lg:text-sm font-medium whitespace-nowrap transition
-                    <?php echo ($current_page == 'announcements.php') ? 'text-white border-b-2 border-white' : 'text-white/90 hover:text-white'; ?>">
-                        News
+                        Dashboard
                     </a>
                     <a href="services.php" class="px-2 lg:px-3 py-2 text-xs lg:text-sm font-medium whitespace-nowrap transition
                     <?php echo ($current_page == 'services.php') ? 'text-white border-b-2 border-white' : 'text-white/90 hover:text-white'; ?>">
                         Services
                     </a>
-                    <a href="incident_reports.php" class="px-2 lg:px-3 py-2 text-xs lg:text-sm font-medium whitespace-nowrap transition
-                    <?php echo ($current_page == 'incident_reports.php') ? 'text-white border-b-2 border-white' : 'text-white/90 hover:text-white'; ?>">
-                        Reports
+                    <a href="appointments.php" class="px-2 lg:px-3 py-2 text-xs lg:text-sm font-medium whitespace-nowrap transition
+                    <?php echo ($current_page == 'appointments.php') ? 'text-white border-b-2 border-white' : 'text-white/90 hover:text-white'; ?>">
+                        Appointments
                     </a>
                     <a href="profile.php" class="px-2 lg:px-3 py-2 text-xs lg:text-sm font-medium whitespace-nowrap transition
                     <?php echo ($current_page == 'profile.php') ? 'text-white border-b-2 border-white' : 'text-white/90 hover:text-white'; ?>">
                         Profile
                     </a>
-                    <a href="appointments.php" class="px-2 lg:px-3 py-2 text-xs lg:text-sm font-medium whitespace-nowrap transition
-                    <?php echo ($current_page == 'appointments.php') ? 'text-white border-b-2 border-white' : 'text-white/90 hover:text-white'; ?>">
-                        Appointments
-                    </a>
                 </div>
 
-                <!-- User Menu -->
                 <div class="flex items-center space-x-4">
                     <div class="hidden md:block text-right">
                         <p class="text-sm font-bold text-white"><?php echo htmlspecialchars($nav_user['first_name'] . ' ' . $nav_user['last_name']); ?></p>
@@ -487,7 +311,6 @@ $nav_user = $stmt->get_result()->fetch_assoc();
 
         <!-- Profile Card -->
         <div class="profile-card">
-            <!-- Profile Header -->
             <div class="profile-header">
                 <div class="flex items-center">
                     <i class="fas fa-id-card text-3xl mr-3"></i>
@@ -514,117 +337,71 @@ $nav_user = $stmt->get_result()->fetch_assoc();
             <!-- Profile Info Form -->
             <form method="POST" class="p-6 pt-0">
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
-                    <!-- Left Column - Personal Information (from registration) -->
+                    <!-- Left Column - Personal Information -->
                     <div>
                         <h3 class="text-lg font-extrabold text-gray-800 mb-4 flex items-center">
                             <i class="fas fa-user text-olive mr-2"></i>
                             Personal Information
                         </h3>
-
                         <div class="space-y-4">
                             <div>
-                                <label class="form-label">
-                                    <i class="fas fa-tag mr-2 text-olive"></i>
-                                    First Name
-                                </label>
+                                <label class="form-label"><i class="fas fa-tag mr-2 text-olive"></i> First Name</label>
                                 <input type="text" value="<?php echo htmlspecialchars($user['first_name']); ?>"
-                                    class="w-full px-3 py-2 border border-gray-300 rounded-lg bg-gray-50 text-gray-700 cursor-not-allowed"
-                                    readonly>
+                                    class="w-full px-3 py-2 border border-gray-300 rounded-lg bg-gray-50 text-gray-700 cursor-not-allowed" readonly>
                             </div>
-
                             <div>
-                                <label class="form-label">
-                                    <i class="fas fa-tag mr-2 text-olive"></i>
-                                    Last Name
-                                </label>
+                                <label class="form-label"><i class="fas fa-tag mr-2 text-olive"></i> Last Name</label>
                                 <input type="text" value="<?php echo htmlspecialchars($user['last_name']); ?>"
-                                    class="w-full px-3 py-2 border border-gray-300 rounded-lg bg-gray-50 text-gray-700 cursor-not-allowed"
-                                    readonly>
+                                    class="w-full px-3 py-2 border border-gray-300 rounded-lg bg-gray-50 text-gray-700 cursor-not-allowed" readonly>
                             </div>
-
                             <div>
-                                <label class="form-label">
-                                    <i class="fas fa-envelope mr-2 text-olive"></i>
-                                    Email Address
-                                </label>
+                                <label class="form-label"><i class="fas fa-envelope mr-2 text-olive"></i> Email Address</label>
                                 <input type="email" value="<?php echo htmlspecialchars($user['email']); ?>"
-                                    class="w-full px-3 py-2 border border-gray-300 rounded-lg bg-gray-50 text-gray-700 cursor-not-allowed"
-                                    readonly>
+                                    class="w-full px-3 py-2 border border-gray-300 rounded-lg bg-gray-50 text-gray-700 cursor-not-allowed" readonly>
                             </div>
-
                             <?php if (!empty($user['birth_date'])): ?>
                                 <div>
-                                    <label class="form-label">
-                                        <i class="fas fa-birthday-cake mr-2 text-olive"></i>
-                                        Birth Date
-                                    </label>
+                                    <label class="form-label"><i class="fas fa-birthday-cake mr-2 text-olive"></i> Birth Date</label>
                                     <input type="text" value="<?php echo date('F j, Y', strtotime($user['birth_date'])); ?>"
-                                        class="w-full px-3 py-2 border border-gray-300 rounded-lg bg-gray-50 text-gray-700 cursor-not-allowed"
-                                        readonly>
+                                        class="w-full px-3 py-2 border border-gray-300 rounded-lg bg-gray-50 text-gray-700 cursor-not-allowed" readonly>
                                 </div>
                             <?php endif; ?>
-
                             <?php if (!empty($user['gender'])): ?>
                                 <div>
-                                    <label class="form-label">
-                                        <i class="fas fa-venus-mars mr-2 text-olive"></i>
-                                        Gender
-                                    </label>
+                                    <label class="form-label"><i class="fas fa-venus-mars mr-2 text-olive"></i> Gender</label>
                                     <input type="text" value="<?php echo htmlspecialchars($user['gender']); ?>"
-                                        class="w-full px-3 py-2 border border-gray-300 rounded-lg bg-gray-50 text-gray-700 cursor-not-allowed"
-                                        readonly>
+                                        class="w-full px-3 py-2 border border-gray-300 rounded-lg bg-gray-50 text-gray-700 cursor-not-allowed" readonly>
                                 </div>
                             <?php endif; ?>
                         </div>
                     </div>
 
-                    <!-- Right Column - Contact Information (editable) -->
+                    <!-- Right Column - Contact Information -->
                     <div>
                         <h3 class="text-lg font-extrabold text-gray-800 mb-4 flex items-center">
                             <i class="fas fa-address-book text-olive mr-2"></i>
                             Contact Information
                         </h3>
-
                         <div class="space-y-4">
                             <div>
-                                <label class="form-label">
-                                    <i class="fas fa-phone mr-2 text-olive"></i>
-                                    Phone Number
-                                </label>
+                                <label class="form-label"><i class="fas fa-phone mr-2 text-olive"></i> Phone Number</label>
                                 <input type="text" name="phone" value="<?php echo htmlspecialchars($user['phone'] ?? ''); ?>"
-                                    placeholder="e.g., 09123456789"
-                                    class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:border-olive focus:ring focus:ring-olive/20">
+                                    placeholder="e.g., 09123456789" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:border-olive focus:ring focus:ring-olive/20">
                             </div>
-
                             <div>
-                                <label class="form-label">
-                                    <i class="fas fa-map-marker-alt mr-2 text-olive"></i>
-                                    Complete Address
-                                </label>
-                                <textarea name="address" rows="4"
-                                    class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:border-olive focus:ring focus:ring-olive/20"><?php echo htmlspecialchars($user['address'] ?? ''); ?></textarea>
+                                <label class="form-label"><i class="fas fa-map-marker-alt mr-2 text-olive"></i> Complete Address</label>
+                                <textarea name="address" rows="4" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:border-olive focus:ring focus:ring-olive/20"><?php echo htmlspecialchars($user['address'] ?? ''); ?></textarea>
                             </div>
-
                             <div>
-                                <label class="form-label">
-                                    <i class="fas fa-briefcase mr-2 text-olive"></i>
-                                    Occupation
-                                </label>
+                                <label class="form-label"><i class="fas fa-briefcase mr-2 text-olive"></i> Occupation</label>
                                 <input type="text" name="occupation" value="<?php echo htmlspecialchars($user['occupation'] ?? ''); ?>"
-                                    placeholder="e.g., Employed, Student, Self-employed"
-                                    class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:border-olive focus:ring focus:ring-olive/20">
+                                    placeholder="e.g., Employed, Student, Self-employed" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:border-olive focus:ring focus:ring-olive/20">
                             </div>
-
-                            <!-- Additional Info from Registration -->
                             <?php if (!empty($user['civil_status'])): ?>
                                 <div>
-                                    <label class="form-label">
-                                        <i class="fas fa-heart mr-2 text-olive"></i>
-                                        Civil Status
-                                    </label>
+                                    <label class="form-label"><i class="fas fa-heart mr-2 text-olive"></i> Civil Status</label>
                                     <input type="text" value="<?php echo htmlspecialchars($user['civil_status']); ?>"
-                                        class="w-full px-3 py-2 border border-gray-300 rounded-lg bg-gray-50 text-gray-700 cursor-not-allowed"
-                                        readonly>
+                                        class="w-full px-3 py-2 border border-gray-300 rounded-lg bg-gray-50 text-gray-700 cursor-not-allowed" readonly>
                                 </div>
                             <?php endif; ?>
                         </div>
@@ -634,8 +411,7 @@ $nav_user = $stmt->get_result()->fetch_assoc();
                 <!-- Account Information Summary -->
                 <div class="mt-8 info-card">
                     <h4 class="font-extrabold text-gray-800 mb-3 flex items-center">
-                        <i class="fas fa-shield-alt text-olive mr-2"></i>
-                        Account Information
+                        <i class="fas fa-shield-alt text-olive mr-2"></i> Account Information
                     </h4>
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
                         <div>
@@ -659,6 +435,14 @@ $nav_user = $stmt->get_result()->fetch_assoc();
                             </span>
                         </div>
                         <div>
+                            <span class="text-gray-500">Vaccination Status:</span>
+                            <span class="ml-2">
+                                <span class="status-badge <?= $vaccination_status ? 'status-active' : 'status-inactive' ?>">
+                                    <?= $vaccination_status ? '✅ Vaccinated' : '❌ Not yet' ?>
+                                </span>
+                            </span>
+                        </div>
+                        <div>
                             <span class="text-gray-500">User Type:</span>
                             <span class="ml-2 font-medium text-olive">Resident</span>
                         </div>
@@ -668,13 +452,10 @@ $nav_user = $stmt->get_result()->fetch_assoc();
                 <!-- Action Buttons -->
                 <div class="mt-8 flex flex-wrap items-center gap-4">
                     <button type="submit" name="update_profile" class="btn-primary">
-                        <i class="fas fa-save mr-2"></i>
-                        Save Changes
+                        <i class="fas fa-save mr-2"></i> Save Changes
                     </button>
-
                     <a href="dashboard.php" class="btn-outline">
-                        <i class="fas fa-arrow-left mr-2"></i>
-                        Back to Dashboard
+                        <i class="fas fa-arrow-left mr-2"></i> Back to Dashboard
                     </a>
                 </div>
             </form>
@@ -688,7 +469,7 @@ $nav_user = $stmt->get_result()->fetch_assoc();
         </div>
     </div>
 
-    <!-- Footer - Olive Green -->
+    <!-- Footer -->
     <footer class="bg-olive text-white mt-10 py-6">
         <div class="max-w-7xl mx-auto px-4 text-center">
             <p class="text-olive-soft text-sm font-light">© <?= date('Y'); ?> Barangay San Roque, Marikina City. All rights reserved.</p>
@@ -696,7 +477,6 @@ $nav_user = $stmt->get_result()->fetch_assoc();
     </footer>
 
     <script>
-        // Preview image before upload
         document.getElementById('profile_photo').addEventListener('change', function(e) {
             if (this.files && this.files[0]) {
                 var reader = new FileReader();

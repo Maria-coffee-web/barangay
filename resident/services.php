@@ -36,7 +36,7 @@ $services = $conn->query("SELECT * FROM services WHERE is_active = 1 ORDER BY so
     <style>
         * { font-family: 'Inter', sans-serif; }
         
-        /* Olive green colors from public/index.php */
+        /* Olive green colors - MATCHING dashboard.php */
         :root {
             --olive: #556B2F;
             --olive-light: #6B8E23;
@@ -54,7 +54,7 @@ $services = $conn->query("SELECT * FROM services WHERE is_active = 1 ORDER BY so
         .border-olive { border-color: var(--olive); }
         .hover\:bg-olive-dark:hover { background-color: #3D4F23; }
         
-        /* Navigation - same as resident dashboard */
+        /* Navigation - matching dashboard.php */
         .nav-olive {
             background-color: var(--olive);
             box-shadow: 0 4px 20px rgba(0,0,0,0.1);
@@ -70,9 +70,9 @@ $services = $conn->query("SELECT * FROM services WHERE is_active = 1 ORDER BY so
             box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
         }
         
-        /* Page header */
-        .page-header {
-            background: linear-gradient(135deg, var(--olive), var(--olive-light));
+        /* Welcome Banner - SAME AS dashboard.php */
+        .welcome-banner {
+            background: linear-gradient(135deg, var(--olive) 0%, var(--olive-light) 100%);
             border-radius: 24px;
             padding: 2rem;
             color: white;
@@ -80,13 +80,13 @@ $services = $conn->query("SELECT * FROM services WHERE is_active = 1 ORDER BY so
             overflow: hidden;
             margin-bottom: 2rem;
         }
-        .page-header::before {
+        .welcome-banner::after {
             content: '';
             position: absolute;
             top: -50%;
             right: -10%;
-            width: 300px;
-            height: 300px;
+            width: 200px;
+            height: 200px;
             background: rgba(255, 255, 255, 0.1);
             border-radius: 50%;
         }
@@ -175,7 +175,7 @@ $services = $conn->query("SELECT * FROM services WHERE is_active = 1 ORDER BY so
             margin-top: 0.125rem;
         }
         
-        /* Button styles */
+        /* Button styles - MATCHING dashboard.php */
         .btn-primary {
             background: var(--olive);
             color: white;
@@ -202,24 +202,7 @@ $services = $conn->query("SELECT * FROM services WHERE is_active = 1 ORDER BY so
             margin-top: 2rem;
         }
         
-        /* Navigation links */
-        .nav-link {
-            position: relative;
-            font-weight: 500;
-            transition: all 0.3s ease;
-            color: rgba(255, 255, 255, 0.9);
-        }
-        .nav-link:hover {
-            color: white;
-        }
-        .nav-link.active {
-            color: white;
-            font-weight: 600;
-            border-bottom: 2px solid white;
-            padding-bottom: 0.25rem;
-        }
-        
-        /* Button logout */
+        /* Button logout - SAME AS dashboard.php */
         .btn-logout {
             background: rgba(255, 255, 255, 0.2);
             backdrop-filter: blur(5px);
@@ -237,72 +220,51 @@ $services = $conn->query("SELECT * FROM services WHERE is_active = 1 ORDER BY so
 </head>
 <body class="bg-gray-50">
 
-    <!-- Navigation - Olive Green (matching resident dashboard) -->
-<nav class="nav-olive text-white shadow-lg sticky top-0 z-50">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="flex justify-between items-center h-16">
-            <!-- Logo and Brand -->
-            <div class="flex items-center space-x-3">
-                <img src="../assets/images/logo.jpg" alt="Logo" class="logo-circle">
-                <span class="text-xl font-extrabold tracking-tight text-white">Barangay San Roque</span>
-            </div>
-
-            <?php
-            // Tukuyin ang kasalukuyang page filename
-            $current_page = basename($_SERVER['PHP_SELF']);
-            ?>
-
-            <!-- Desktop Menu - CENTERED (flex-1 with justify-center) -->
-            <div class="hidden md:flex items-center justify-center flex-1 space-x-1 lg:space-x-2 xl:space-x-4">
-                <a href="dashboard.php" class="px-2 lg:px-3 py-2 text-xs lg:text-sm font-medium whitespace-nowrap transition
-                    <?php echo ($current_page == 'dashboard.php') ? 'text-white border-b-2 border-white' : 'text-white/90 hover:text-white'; ?>">
-                    Home
-                </a>
-                <a href="announcements.php" class="px-2 lg:px-3 py-2 text-xs lg:text-sm font-medium whitespace-nowrap transition
-                    <?php echo ($current_page == 'announcements.php') ? 'text-white border-b-2 border-white' : 'text-white/90 hover:text-white'; ?>">
-                    News
-                </a>
-                <a href="services.php" class="px-2 lg:px-3 py-2 text-xs lg:text-sm font-medium whitespace-nowrap transition
-                    <?php echo ($current_page == 'services.php') ? 'text-white border-b-2 border-white' : 'text-white/90 hover:text-white'; ?>">
-                    Services
-                </a>
-                <a href="incident_reports.php" class="px-2 lg:px-3 py-2 text-xs lg:text-sm font-medium whitespace-nowrap transition
-                    <?php echo ($current_page == 'incident_reports.php') ? 'text-white border-b-2 border-white' : 'text-white/90 hover:text-white'; ?>">
-                    Reports
-                </a>
-                <a href="profile.php" class="px-2 lg:px-3 py-2 text-xs lg:text-sm font-medium whitespace-nowrap transition
-                    <?php echo ($current_page == 'profile.php') ? 'text-white border-b-2 border-white' : 'text-white/90 hover:text-white'; ?>">
-                    Profile
-                </a>
-                <a href="appointments.php" class="px-2 lg:px-3 py-2 text-xs lg:text-sm font-medium whitespace-nowrap transition
-                    <?php echo ($current_page == 'appointments.php') ? 'text-white border-b-2 border-white' : 'text-white/90 hover:text-white'; ?>">
-                    Appointments
-                </a>
-            </div>
-
-            <!-- User Menu -->
-            <div class="flex items-center space-x-4">
-                <div class="hidden md:block text-right">
-                    <p class="text-sm font-bold text-white"><?php echo htmlspecialchars($user['first_name'] . ' ' . $user['last_name']); ?></p>
-                    <p class="text-xs text-white/80 font-medium">Resident</p>
+    <!-- Navigation - MATCHING dashboard.php -->
+    <nav class="nav-olive text-white shadow-lg sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <!-- Logo and Brand -->
+                <div class="flex items-center space-x-2 lg:space-x-3">
+                    <div class="bg-white p-1 rounded-full shadow-md">
+                        <img src="../assets/images/logo.jpg" alt="Logo" class="w-10 h-10 rounded-full object-cover">
+                    </div>
+                    <span class="text-xl font-bold text-white">Barangay San Roque</span>
                 </div>
-                <a href="logout.php" class="btn-logout">
-                    <i class="fas fa-sign-out-alt mr-2"></i>
-                    <span class="hidden md:inline font-medium">Logout</span>
-                </a>
-            </div>
-        </div>
-    </div>
-</nav>
-                <!-- User Menu -->
+
+                <?php
+                // Tukuyin ang kasalukuyang page filename
+                $current_page = basename($_SERVER['PHP_SELF']);
+                ?>
+
+                <!-- Desktop Menu - CENTERED (SAME AS dashboard.php) -->
+                <div class="hidden md:flex items-center justify-center flex-1 space-x-1 lg:space-x-2 xl:space-x-3">
+                    <a href="dashboard.php" class="px-1.5 lg:px-2 py-2 text-xs lg:text-sm font-medium whitespace-nowrap transition
+                        <?php echo ($current_page == 'dashboard.php') ? 'text-white border-b-2 border-white' : 'text-white/90 hover:text-white'; ?>">
+                        Dashboard
+                    </a>
+                    <a href="services.php" class="px-1.5 lg:px-2 py-2 text-xs lg:text-sm font-medium whitespace-nowrap transition
+                        <?php echo ($current_page == 'services.php') ? 'text-white border-b-2 border-white' : 'text-white/90 hover:text-white'; ?>">
+                        Services
+                    </a>
+                    <a href="appointments.php" class="px-1.5 lg:px-2 py-2 text-xs lg:text-sm font-medium whitespace-nowrap transition
+                        <?php echo ($current_page == 'appointments.php') ? 'text-white border-b-2 border-white' : 'text-white/90 hover:text-white'; ?>">
+                        Appointments
+                    </a>
+                    <a href="profile.php" class="px-1.5 lg:px-2 py-2 text-xs lg:text-sm font-medium whitespace-nowrap transition
+                        <?php echo ($current_page == 'profile.php') ? 'text-white border-b-2 border-white' : 'text-white/90 hover:text-white'; ?>">
+                        Profile
+                    </a>
+                </div>
+
+                <!-- User Menu - SAME AS dashboard.php -->
                 <div class="flex items-center space-x-4">
                     <div class="hidden md:block text-right">
-                        <p class="text-sm font-bold text-white"><?php echo htmlspecialchars($user['first_name'] . ' ' . $user['last_name']); ?></p>
-                        <p class="text-xs text-white/80 font-medium">Resident</p>
+                        <p class="text-sm font-bold text-white whitespace-nowrap"><?php echo htmlspecialchars($user['first_name'] . ' ' . $user['last_name']); ?></p>
+                        <p class="text-xs text-white/80 font-medium whitespace-nowrap">Resident</p>
                     </div>
-                    <a href="logout.php" class="btn-logout">
-                        <i class="fas fa-sign-out-alt mr-2"></i>
-                        <span class="hidden md:inline font-medium">Logout</span>
+                    <a href="logout.php" onclick="return confirm('Are you sure you want to logout?')" class="bg-white/20 hover:bg-white/30 text-white px-4 py-2 rounded-lg transition text-sm font-medium backdrop-blur-sm flex items-center">
+                        <i class="fas fa-sign-out-alt mr-2"></i> Logout
                     </a>
                 </div>
             </div>
@@ -312,14 +274,19 @@ $services = $conn->query("SELECT * FROM services WHERE is_active = 1 ORDER BY so
     <!-- Main Content -->
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         
-        <!-- Page Header (matching welcome banner style) -->
-        <div class="page-header">
-            <div class="relative z-10">
-                <h1 class="text-3xl font-extrabold mb-2 tracking-tight flex items-center">
-                    <i class="fas fa-cogs mr-3"></i>
-                    Barangay Services
-                </h1>
-                <p class="text-white/90 text-lg font-light">Select a service to request or schedule an appointment.</p>
+        <!-- Welcome Banner - SAME AS dashboard.php -->
+        <div class="welcome-banner">
+            <div class="flex items-center justify-between relative z-10">
+                <div>
+                    <h1 class="text-3xl font-bold mb-2 flex items-center">
+                        <i class="fas fa-cogs mr-3"></i>
+                        Barangay Services
+                    </h1>
+                    <p class="text-white/90 text-lg">Select a service to request or schedule an appointment.</p>
+                </div>
+                <div class="hidden md:block bg-white/20 backdrop-blur-lg rounded-full p-4">
+                    <i class="fas fa-hand-holding-heart text-4xl"></i>
+                </div>
             </div>
         </div>
         
@@ -606,9 +573,9 @@ $services = $conn->query("SELECT * FROM services WHERE is_active = 1 ORDER BY so
         </div>
     </div>
 
-    <!-- Footer - Olive Green -->
-    <footer class="bg-olive text-white mt-10 py-6">
-        <div class="max-w-7xl mx-auto px-4 text-center">
+    <!-- Footer - MATCHING dashboard.php -->
+    <footer class="bg-olive text-white py-6">
+        <div class="text-center">
             <p class="text-olive-soft text-sm font-light">© <?= date('Y'); ?> Barangay San Roque, Marikina City. All rights reserved.</p>
         </div>
     </footer>

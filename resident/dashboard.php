@@ -66,49 +66,58 @@ $recent_activities = $conn->query("
             font-family: 'Inter', sans-serif;
         }
 
-        /* Resident Color Palette - Olive Green Theme */
+        /* Olive green colors - ALIGNED WITH services.php */
         :root {
-            --primary-dark: #3D4F23;
-            --primary: #556B2F;
-            --primary-light: #6B8E23;
-            --secondary: #A9BA9D;
-            --accent: #8FBC8F;
+            --olive: #556B2F;
+            --olive-light: #6B8E23;
+            --olive-soft: #A9BA9D;
             --bg-light: #F8FAFC;
             --text-dark: #1E293B;
-            --text-light: #F8FAFC;
             --gray-soft: #E2E8F0;
         }
 
-        .bg-primary-dark {
-            background-color: var(--primary-dark);
+        .bg-olive {
+            background-color: var(--olive);
         }
 
-        .bg-primary {
-            background-color: var(--primary);
+        .bg-olive-light {
+            background-color: var(--olive-light);
         }
 
-        .bg-primary-light {
-            background-color: var(--primary-light);
+        .bg-olive-soft {
+            background-color: var(--olive-soft);
         }
 
-        .bg-secondary {
-            background-color: var(--secondary);
+        .text-olive {
+            color: var(--olive);
         }
 
-        .bg-accent {
-            background-color: var(--accent);
+        .text-olive-light {
+            color: var(--olive-light);
         }
 
-        .text-primary-dark {
-            color: var(--primary-dark);
+        .border-olive {
+            border-color: var(--olive);
         }
 
-        .text-primary {
-            color: var(--primary);
+        .hover\:bg-olive-dark:hover {
+            background-color: #3D4F23;
         }
 
-        .border-primary {
-            border-color: var(--primary);
+        /* Navigation - matching services.php */
+        .nav-olive {
+            background-color: var(--olive);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        /* Logo circle */
+        .logo-circle {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid white;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
         }
 
         /* Para sagad sa baba ang footer */
@@ -131,17 +140,13 @@ $recent_activities = $conn->query("
             flex: 1;
         }
 
-        .nav-gradient {
-            background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary) 100%);
-        }
-
         .stats-card {
             background: white;
             border-radius: 20px;
             padding: 1.5rem;
             box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
             transition: all 0.3s ease;
-            border-bottom: 4px solid var(--primary);
+            border-bottom: 4px solid var(--olive);
         }
 
         .stats-card:hover {
@@ -171,7 +176,7 @@ $recent_activities = $conn->query("
 
         .progress-fill {
             height: 100%;
-            background: var(--primary);
+            background: var(--olive);
             border-radius: 4px;
             transition: width 0.3s ease;
         }
@@ -193,7 +198,7 @@ $recent_activities = $conn->query("
             left: 0;
             width: 4px;
             height: 100%;
-            background: var(--primary);
+            background: var(--olive);
             transition: width 0.3s ease;
         }
 
@@ -207,7 +212,7 @@ $recent_activities = $conn->query("
         }
 
         .welcome-banner {
-            background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary) 100%);
+            background: linear-gradient(135deg, var(--olive) 0%, var(--olive-light) 100%);
             border-radius: 24px;
             padding: 2rem;
             color: white;
@@ -229,7 +234,7 @@ $recent_activities = $conn->query("
         .announcement {
             background: white;
             border-radius: 30px;
-            border: 2px solid #3D4F23;
+            border: 2px solid var(--olive);
             padding: 2rem;
             color: #1E293B;
             position: relative;
@@ -246,7 +251,7 @@ $recent_activities = $conn->query("
         .section-header .indicator {
             width: 6px;
             height: 28px;
-            background: var(--primary);
+            background: var(--olive);
             border-radius: 3px;
             margin-right: 12px;
         }
@@ -325,7 +330,7 @@ $recent_activities = $conn->query("
         }
 
         .btn-primary {
-            background: var(--primary);
+            background: var(--olive);
             color: white;
             padding: 0.5rem 1.5rem;
             border-radius: 30px;
@@ -337,15 +342,15 @@ $recent_activities = $conn->query("
         }
 
         .btn-primary:hover {
-            background: var(--primary-dark);
+            background: var(--olive-light);
             transform: translateY(-2px);
             box-shadow: 0 10px 15px -5px rgba(85, 107, 47, 0.3);
         }
 
         .btn-outline {
             background: transparent;
-            color: var(--primary-dark);
-            border: 2px solid var(--primary);
+            color: var(--olive);
+            border: 2px solid var(--olive);
             padding: 0.5rem 1.5rem;
             border-radius: 30px;
             font-weight: 500;
@@ -356,7 +361,7 @@ $recent_activities = $conn->query("
         }
 
         .btn-outline:hover {
-            background: var(--primary);
+            background: var(--olive);
             color: white;
             transform: translateY(-2px);
             box-shadow: 0 10px 15px -5px rgba(85, 107, 47, 0.2);
@@ -372,8 +377,8 @@ $recent_activities = $conn->query("
 
 <body>
 
-    <!-- Navigation -->
-    <nav class="nav-gradient text-white shadow-lg sticky top-0 z-50">
+    <!-- Navigation - MATCHING services.php -->
+    <nav class="nav-olive text-white shadow-lg sticky top-0 z-50">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="flex justify-between items-center h-16">
                 <div class="flex items-center space-x-2 lg:space-x-3">
@@ -387,11 +392,9 @@ $recent_activities = $conn->query("
 
                 <div class="hidden md:flex items-center justify-center flex-1 space-x-1 lg:space-x-2 xl:space-x-3">
                     <a href="dashboard.php" class="px-1.5 lg:px-2 py-2 text-xs lg:text-sm font-medium whitespace-nowrap transition <?php echo ($current_page == 'dashboard.php') ? 'text-white border-b-2 border-white' : 'text-white/90 hover:text-white'; ?>">Dashboard</a>
-                    <a href="announcements.php" class="px-1.5 lg:px-2 py-2 text-xs lg:text-sm font-medium whitespace-nowrap transition <?php echo ($current_page == 'announcements.php') ? 'text-white border-b-2 border-white' : 'text-white/90 hover:text-white'; ?>">Announcements</a>
                     <a href="services.php" class="px-1.5 lg:px-2 py-2 text-xs lg:text-sm font-medium whitespace-nowrap transition <?php echo ($current_page == 'services.php') ? 'text-white border-b-2 border-white' : 'text-white/90 hover:text-white'; ?>">Services</a>
-                    <a href="incident_reports.php" class="px-1.5 lg:px-2 py-2 text-xs lg:text-sm font-medium whitespace-nowrap transition <?php echo ($current_page == 'incident_reports.php') ? 'text-white border-b-2 border-white' : 'text-white/90 hover:text-white'; ?>">Reports</a>
-                    <a href="profile.php" class="px-1.5 lg:px-2 py-2 text-xs lg:text-sm font-medium whitespace-nowrap transition <?php echo ($current_page == 'profile.php') ? 'text-white border-b-2 border-white' : 'text-white/90 hover:text-white'; ?>">Profile</a>
                     <a href="appointments.php" class="px-1.5 lg:px-2 py-2 text-xs lg:text-sm font-medium whitespace-nowrap transition <?php echo ($current_page == 'appointments.php') ? 'text-white border-b-2 border-white' : 'text-white/90 hover:text-white'; ?>">Appointments</a>
+                    <a href="profile.php" class="px-1.5 lg:px-2 py-2 text-xs lg:text-sm font-medium whitespace-nowrap transition <?php echo ($current_page == 'profile.php') ? 'text-white border-b-2 border-white' : 'text-white/90 hover:text-white'; ?>">Profile</a>
                 </div>
 
                 <div class="flex items-center space-x-4">
@@ -426,56 +429,56 @@ $recent_activities = $conn->query("
 
             <div class="section-header">
                 <span class="indicator"></span>
-                <h2 class="text-xl font-bold text-primary-dark">Quick Actions</h2>
+                <h2 class="text-xl font-bold text-olive">Quick Actions</h2>
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
                 <a href="book_appointment.php" class="action-card">
-                    <div class="bg-secondary/20 rounded-full w-12 h-12 flex items-center justify-center mb-3">
-                        <i class="fas fa-calendar-check text-primary text-xl"></i>
+                    <div class="bg-olive-soft rounded-full w-12 h-12 flex items-center justify-center mb-3">
+                        <i class="fas fa-calendar-check text-olive text-xl"></i>
                     </div>
-                    <h3 class="font-bold text-primary-dark mb-1">Book Appointment</h3>
+                    <h3 class="font-bold text-gray-800 mb-1">Book Appointment</h3>
                     <p class="text-xs text-gray-600 mb-2">Request certificate/document</p>
-                    <span class="text-primary text-sm font-medium flex items-center group">Book Now <i class="fas fa-arrow-right ml-1 group-hover:translate-x-1 transition-transform"></i></span>
+                    <span class="text-olive text-sm font-medium flex items-center group">Book Now <i class="fas fa-arrow-right ml-1 group-hover:translate-x-1 transition-transform"></i></span>
                 </a>
 
                 <a href="incident_reports.php" class="action-card">
-                    <div class="bg-accent/20 rounded-full w-12 h-12 flex items-center justify-center mb-3">
-                        <i class="fas fa-exclamation-triangle text-primary text-xl"></i>
+                    <div class="bg-olive-soft rounded-full w-12 h-12 flex items-center justify-center mb-3">
+                        <i class="fas fa-exclamation-triangle text-olive text-xl"></i>
                     </div>
-                    <h3 class="font-bold text-primary-dark mb-1">File Report</h3>
+                    <h3 class="font-bold text-gray-800 mb-1">File Report</h3>
                     <p class="text-xs text-gray-600 mb-2">Report incident or complaint</p>
-                    <span class="text-primary text-sm font-medium flex items-center group">File Now <i class="fas fa-arrow-right ml-1 group-hover:translate-x-1 transition-transform"></i></span>
+                    <span class="text-olive text-sm font-medium flex items-center group">File Now <i class="fas fa-arrow-right ml-1 group-hover:translate-x-1 transition-transform"></i></span>
                 </a>
 
                 <a href="services.php" class="action-card">
-                    <div class="bg-secondary/20 rounded-full w-12 h-12 flex items-center justify-center mb-3">
-                        <i class="fas fa-hand-holding-heart text-primary text-xl"></i>
+                    <div class="bg-olive-soft rounded-full w-12 h-12 flex items-center justify-center mb-3">
+                        <i class="fas fa-hand-holding-heart text-olive text-xl"></i>
                     </div>
-                    <h3 class="font-bold text-primary-dark mb-1">View Services</h3>
+                    <h3 class="font-bold text-gray-800 mb-1">View Services</h3>
                     <p class="text-xs text-gray-600 mb-2">Health & social services</p>
-                    <span class="text-primary text-sm font-medium flex items-center group">View All <i class="fas fa-arrow-right ml-1 group-hover:translate-x-1 transition-transform"></i></span>
+                    <span class="text-olive text-sm font-medium flex items-center group">View All <i class="fas fa-arrow-right ml-1 group-hover:translate-x-1 transition-transform"></i></span>
                 </a>
 
                 <a href="my_requests.php" class="action-card">
-                    <div class="bg-accent/20 rounded-full w-12 h-12 flex items-center justify-center mb-3">
-                        <i class="fas fa-file-alt text-primary text-xl"></i>
+                    <div class="bg-olive-soft rounded-full w-12 h-12 flex items-center justify-center mb-3">
+                        <i class="fas fa-file-alt text-olive text-xl"></i>
                     </div>
-                    <h3 class="font-bold text-primary-dark mb-1">My Requests</h3>
+                    <h3 class="font-bold text-gray-800 mb-1">My Requests</h3>
                     <p class="text-xs text-gray-600 mb-2"><?= $total_requests ?> total, <?= $pending_requests ?> pending</p>
-                    <span class="text-primary text-sm font-medium flex items-center group">Track <i class="fas fa-arrow-right ml-1 group-hover:translate-x-1 transition-transform"></i></span>
+                    <span class="text-olive text-sm font-medium flex items-center group">Track <i class="fas fa-arrow-right ml-1 group-hover:translate-x-1 transition-transform"></i></span>
                 </a>
             </div>
 
             <!-- Latest Announcement -->
-            <div class="announcement mb-8" style="background: white; color: inherit;">
+            <div class="announcement mb-8">
                 <div class="flex flex-col relative z-10 h-full">
                     <div class="flex items-center justify-between mb-4">
-                        <h3 class="text-xl font-bold text-primary-dark flex items-center">
-                            <i class="fas fa-bullhorn text-primary mr-2"></i>
+                        <h3 class="text-xl font-bold text-olive flex items-center">
+                            <i class="fas fa-bullhorn text-olive mr-2"></i>
                             Latest Announcement
                         </h3>
-                        <a href="announcements.php" class="text-primary text-sm font-medium hover:underline">
+                        <a href="announcements.php" class="text-olive text-sm font-medium hover:underline">
                             See All →
                         </a>
                     </div>
@@ -486,7 +489,7 @@ $recent_activities = $conn->query("
                     if ($latest_announcement && $latest_announcement->num_rows > 0):
                         $announcement = $latest_announcement->fetch_assoc();
                     ?>
-                        <div class="p-4 border-l-4 border-primary" style="background: rgba(85, 107, 47, 0.05); border-radius: 12px;">
+                        <div class="p-4 border-l-4 border-olive" style="background: rgba(85, 107, 47, 0.05); border-radius: 12px;">
                             <div class="flex items-center justify-between mb-2 flex-wrap gap-2">
                                 <h4 class="font-bold text-gray-800 text-lg"><?= htmlspecialchars($announcement['title']) ?></h4>
                                 <span class="text-xs text-gray-500 bg-white px-2 py-1 rounded-full">
@@ -514,7 +517,7 @@ $recent_activities = $conn->query("
             <!-- My Statistics Section -->
             <div class="section-header">
                 <span class="indicator"></span>
-                <h2 class="text-xl font-bold text-primary-dark">📊 My Statistics</h2>
+                <h2 class="text-xl font-bold text-olive">📊 My Statistics</h2>
             </div>
 
             <!-- Stats Cards Grid -->
@@ -522,9 +525,9 @@ $recent_activities = $conn->query("
                 <div class="stats-card">
                     <div class="flex items-center justify-between mb-2">
                         <span class="text-gray-500 text-sm font-medium">Total Requests</span>
-                        <i class="fas fa-file-alt text-primary text-xl"></i>
+                        <i class="fas fa-file-alt text-olive text-xl"></i>
                     </div>
-                    <div class="text-3xl font-bold text-primary-dark"><?= $total_requests ?></div>
+                    <div class="text-3xl font-bold text-gray-800"><?= $total_requests ?></div>
                     <div class="mt-2 text-xs text-gray-400">All time requests</div>
                 </div>
 
@@ -533,7 +536,7 @@ $recent_activities = $conn->query("
                         <span class="text-gray-500 text-sm font-medium">Pending Requests</span>
                         <i class="fas fa-clock text-yellow-500 text-xl"></i>
                     </div>
-                    <div class="text-3xl font-bold text-primary-dark"><?= $pending_requests ?></div>
+                    <div class="text-3xl font-bold text-gray-800"><?= $pending_requests ?></div>
                     <div class="mt-2 text-xs text-gray-400">Waiting for approval</div>
                 </div>
 
@@ -542,7 +545,7 @@ $recent_activities = $conn->query("
                         <span class="text-gray-500 text-sm font-medium">My Complaints</span>
                         <i class="fas fa-exclamation-triangle text-red-500 text-xl"></i>
                     </div>
-                    <div class="text-3xl font-bold text-primary-dark"><?= $my_complaints ?></div>
+                    <div class="text-3xl font-bold text-gray-800"><?= $my_complaints ?></div>
                     <div class="mt-2 text-xs text-gray-400">Filed reports</div>
                 </div>
 
@@ -551,7 +554,7 @@ $recent_activities = $conn->query("
                         <span class="text-gray-500 text-sm font-medium">Assistance Received</span>
                         <i class="fas fa-gift text-green-600 text-xl"></i>
                     </div>
-                    <div class="text-3xl font-bold text-primary-dark"><?= $received_medicine + $relief_goods + $cash_assistance ?></div>
+                    <div class="text-3xl font-bold text-gray-800"><?= $received_medicine + $relief_goods + $cash_assistance ?></div>
                     <div class="mt-2 text-xs text-gray-400">Medicine • Relief • Cash</div>
                 </div>
             </div>
@@ -560,15 +563,15 @@ $recent_activities = $conn->query("
             <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
                 <!-- My Service Utilization -->
                 <div class="demographic-card">
-                    <h3 class="font-bold text-primary-dark mb-4 flex items-center">
-                        <i class="fas fa-chart-pie text-primary mr-2"></i>
+                    <h3 class="font-bold text-olive mb-4 flex items-center">
+                        <i class="fas fa-chart-pie text-olive mr-2"></i>
                         My Service Utilization
                     </h3>
                     <div class="space-y-4">
                         <div>
                             <div class="flex justify-between text-sm mb-1">
                                 <span class="font-medium">Vaccination Status</span>
-                                <span class="text-primary-dark font-bold"><?= $vaccination_status ? '✅ Completed' : '❌ Not yet' ?></span>
+                                <span class="text-olive font-bold"><?= $vaccination_status ? '✅ Completed' : '❌ Not yet' ?></span>
                             </div>
                             <div class="progress-bar">
                                 <div class="progress-fill" style="width: <?= $vaccination_status ? '100' : '0' ?>%"></div>
@@ -577,7 +580,7 @@ $recent_activities = $conn->query("
                         <div>
                             <div class="flex justify-between text-sm mb-1">
                                 <span class="font-medium">Medicine Received</span>
-                                <span class="text-primary-dark font-bold"><?= $received_medicine ?></span>
+                                <span class="text-olive font-bold"><?= $received_medicine ?></span>
                             </div>
                             <div class="progress-bar">
                                 <div class="progress-fill" style="width: <?= min(($received_medicine / 5) * 100, 100) ?>%"></div>
@@ -586,7 +589,7 @@ $recent_activities = $conn->query("
                         <div>
                             <div class="flex justify-between text-sm mb-1">
                                 <span class="font-medium">Relief Goods Received</span>
-                                <span class="text-primary-dark font-bold"><?= $relief_goods ?></span>
+                                <span class="text-olive font-bold"><?= $relief_goods ?></span>
                             </div>
                             <div class="progress-bar">
                                 <div class="progress-fill" style="width: <?= min(($relief_goods / 5) * 100, 100) ?>%"></div>
@@ -595,7 +598,7 @@ $recent_activities = $conn->query("
                         <div>
                             <div class="flex justify-between text-sm mb-1">
                                 <span class="font-medium">Cash Assistance</span>
-                                <span class="text-primary-dark font-bold"><?= $cash_assistance ?></span>
+                                <span class="text-olive font-bold"><?= $cash_assistance ?></span>
                             </div>
                             <div class="progress-bar">
                                 <div class="progress-fill" style="width: <?= min(($cash_assistance / 5) * 100, 100) ?>%"></div>
@@ -604,22 +607,58 @@ $recent_activities = $conn->query("
                     </div>
                 </div>
 
-                <!-- Placeholder for more stats -->
-                <div class="demographic-card flex items-center justify-center">
-                    <div class="text-center">
-                        <i class="fas fa-chart-line text-primary text-5xl mb-3 opacity-50"></i>
-                        <p class="text-gray-500">More statistics coming soon</p>
+                <!-- Recent Activities -->
+                <div class="demographic-card">
+                    <h3 class="font-bold text-olive mb-4 flex items-center">
+                        <i class="fas fa-history text-olive mr-2"></i>
+                        Recent Activities
+                    </h3>
+                    <div class="space-y-2">
+                        <?php if ($recent_activities && $recent_activities->num_rows > 0): ?>
+                            <?php while ($activity = $recent_activities->fetch_assoc()): ?>
+                                <div class="activity-item">
+                                    <div class="activity-icon bg-olive-soft">
+                                        <i class="fas <?= $activity['type'] == 'request' ? 'fa-file-alt' : 'fa-exclamation-triangle' ?> text-olive"></i>
+                                    </div>
+                                    <div class="flex-1">
+                                        <div class="flex justify-between items-start">
+                                            <div>
+                                                <p class="font-medium text-gray-800 text-sm">
+                                                    <?= $activity['type'] == 'request' ? 'Certificate Request' : 'Incident Report' ?>
+                                                </p>
+                                                <p class="text-xs text-gray-500"><?= htmlspecialchars($activity['item']) ?></p>
+                                            </div>
+                                            <span class="badge <?= $activity['status'] == 'pending' ? 'badge-pending' : ($activity['status'] == 'approved' ? 'badge-approved' : 'badge-resolved') ?>">
+                                                <?= ucfirst($activity['status']) ?>
+                                            </span>
+                                        </div>
+                                        <p class="text-xs text-gray-400 mt-1">
+                                            <?= date('M d, Y h:i A', strtotime($activity['activity_date'])) ?>
+                                        </p>
+                                    </div>
+                                </div>
+                            <?php endwhile; ?>
+                        <?php else: ?>
+                            <div class="text-center py-8">
+                                <i class="fas fa-inbox text-gray-300 text-4xl mb-2"></i>
+                                <p class="text-gray-500">No recent activities</p>
+                            </div>
+                        <?php endif; ?>
+                    </div>
+                    <div class="mt-4 pt-3 border-t border-gray-100">
+                        <a href="my_requests.php" class="text-olive text-sm font-medium flex items-center justify-center group">
+                            View All Activities <i class="fas fa-arrow-right ml-1 group-hover:translate-x-1 transition-transform"></i>
+                        </a>
                     </div>
                 </div>
             </div>
-
         </div>
     </div>
 
-    <!-- Footer -->
-    <footer class="nav-gradient text-white py-6">
+    <!-- Footer - MATCHING services.php -->
+    <footer class="bg-olive text-white py-6">
         <div class="text-center">
-            <p class="text-white/80 text-sm">© <?php echo date('Y'); ?> Barangay San Roque, Marikina City. All rights reserved.</p>
+            <p class="text-olive-soft text-sm font-light">© <?php echo date('Y'); ?> Barangay San Roque, Marikina City. All rights reserved.</p>
         </div>
     </footer>
 

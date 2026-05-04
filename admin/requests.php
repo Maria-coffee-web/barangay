@@ -1,13 +1,12 @@
+<!-- requests -->
 <?php
 require_once __DIR__ . '/../includes/config.php';
 require_once __DIR__ . '/../includes/auth.php';
 
-// Start session only if not already started
 if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
 
-// Check if user is logged in and is admin
 if (!isset($_SESSION['user_id']) || $_SESSION['user_role'] != 'admin') {
     header('Location: login.php');
     exit;
@@ -15,11 +14,9 @@ if (!isset($_SESSION['user_id']) || $_SESSION['user_role'] != 'admin') {
 
 $conn = new mysqli(DB_HOST, DB_USER, DB_PASS, DB_NAME);
 
-// Handle status filter
 $status_filter = isset($_GET['status']) ? $_GET['status'] : '';
 $search = isset($_GET['search']) ? $_GET['search'] : '';
 
-// Build query
 $query = "SELECT cr.*, u.first_name, u.last_name, u.email 
           FROM certificate_requests cr 
           JOIN users u ON cr.user_id = u.id 
@@ -30,13 +27,12 @@ if (!empty($status_filter)) {
 }
 
 if (!empty($search)) {
-    $query .= " AND (u.first_name LIKE '%$search%' OR u.last_name LIKE '%$search%' OR u.email LIKE '%$search%' OR cr.certificate_type LIKE '%$search%' OR cr.tracking_code LIKE '%$search%')";
+    $query .= " AND (u.first_name LIKE '%$search%' OR u.last_name LIKE '%$search%' OR u.email LIKE '%$search%' OR cr.appointment_type LIKE '%$search%' OR cr.transaction_code LIKE '%$search%')";
 }
 
 $query .= " ORDER BY cr.request_date DESC";
 $requests = $conn->query($query);
 
-// Get counts for stats
 $pending_count = $conn->query("SELECT COUNT(*) as total FROM certificate_requests WHERE status = 'pending'")->fetch_assoc();
 $approved_count = $conn->query("SELECT COUNT(*) as total FROM certificate_requests WHERE status = 'approved'")->fetch_assoc();
 $released_count = $conn->query("SELECT COUNT(*) as total FROM certificate_requests WHERE status = 'released'")->fetch_assoc();
@@ -58,7 +54,6 @@ $rejected_count = $conn->query("SELECT COUNT(*) as total FROM certificate_reques
             box-sizing: border-box;
         }
 
-        /* Dark theme colors - matching login.php */
         :root {
             --bg-dark: #0f1219;
             --bg-card: #1a1f2e;
@@ -124,7 +119,6 @@ $rejected_count = $conn->query("SELECT COUNT(*) as total FROM certificate_reques
             background: var(--bg-dark);
         }
 
-        /* Ensure full height and proper scrolling */
         html,
         body {
             height: 100%;
@@ -133,7 +127,6 @@ $rejected_count = $conn->query("SELECT COUNT(*) as total FROM certificate_reques
             overflow: hidden;
         }
 
-        /* Main container */
         .dashboard-container {
             display: flex;
             height: 100vh;
@@ -142,7 +135,6 @@ $rejected_count = $conn->query("SELECT COUNT(*) as total FROM certificate_reques
             background: var(--bg-dark);
         }
 
-        /* Sidebar */
         .sidebar {
             background: var(--bg-sidebar);
             color: var(--text-light);
@@ -172,7 +164,6 @@ $rejected_count = $conn->query("SELECT COUNT(*) as total FROM certificate_reques
             transition: opacity 0.2s;
         }
 
-        /* Hide scrollbar for cleaner look but keep functionality */
         .sidebar::-webkit-scrollbar {
             width: 4px;
         }
@@ -186,7 +177,6 @@ $rejected_count = $conn->query("SELECT COUNT(*) as total FROM certificate_reques
             border-radius: 4px;
         }
 
-        /* Toggle button */
         .sidebar-toggle {
             position: absolute;
             top: 20px;
@@ -215,7 +205,6 @@ $rejected_count = $conn->query("SELECT COUNT(*) as total FROM certificate_reques
             transform: rotate(180deg);
         }
 
-        /* Main content */
         .main-content {
             flex: 1;
             background: var(--bg-dark);
@@ -225,14 +214,12 @@ $rejected_count = $conn->query("SELECT COUNT(*) as total FROM certificate_reques
             transition: all 0.3s;
         }
 
-        /* Content wrapper */
         .content-wrapper {
             max-width: 1600px;
             margin: 0 auto;
             width: 100%;
         }
 
-        /* Stats grid */
         .stats-grid {
             display: grid;
             grid-template-columns: repeat(4, 1fr);
@@ -240,7 +227,6 @@ $rejected_count = $conn->query("SELECT COUNT(*) as total FROM certificate_reques
             margin-bottom: 30px;
         }
 
-        /* Stats card */
         .stat-card {
             background: var(--bg-card);
             border-radius: 16px;
@@ -255,7 +241,6 @@ $rejected_count = $conn->query("SELECT COUNT(*) as total FROM certificate_reques
             box-shadow: 0 10px 20px rgba(0, 0, 0, 0.3);
         }
 
-        /* Filter card */
         .filter-card {
             background: var(--bg-card);
             border: 1px solid var(--border-dark);
@@ -264,7 +249,6 @@ $rejected_count = $conn->query("SELECT COUNT(*) as total FROM certificate_reques
             margin-bottom: 24px;
         }
 
-        /* Form elements */
         .filter-input,
         .filter-select,
         .filter-input option,
@@ -307,7 +291,6 @@ $rejected_count = $conn->query("SELECT COUNT(*) as total FROM certificate_reques
             transform: translateY(-2px);
         }
 
-        /* Table container */
         .table-container {
             background: var(--bg-card);
             border: 1px solid var(--border-dark);
@@ -315,7 +298,6 @@ $rejected_count = $conn->query("SELECT COUNT(*) as total FROM certificate_reques
             overflow: hidden;
         }
 
-        /* Table styles */
         table {
             width: 100%;
             border-collapse: collapse;
@@ -342,7 +324,6 @@ $rejected_count = $conn->query("SELECT COUNT(*) as total FROM certificate_reques
             background: var(--bg-input);
         }
 
-        /* Status badges */
         .status-badge {
             padding: 4px 8px;
             border-radius: 9999px;
@@ -371,7 +352,6 @@ $rejected_count = $conn->query("SELECT COUNT(*) as total FROM certificate_reques
             color: #fee2e2;
         }
 
-        /* Action buttons */
         .action-btn {
             color: var(--text-muted);
             margin: 0 4px;
@@ -383,7 +363,6 @@ $rejected_count = $conn->query("SELECT COUNT(*) as total FROM certificate_reques
             transform: scale(1.1);
         }
 
-        /* Menu items */
         .menu-item {
             display: flex;
             align-items: center;
@@ -408,7 +387,6 @@ $rejected_count = $conn->query("SELECT COUNT(*) as total FROM certificate_reques
             flex-shrink: 0;
         }
 
-        /* Responsive breakpoints */
         @media (max-width: 1280px) {
             .stats-grid {
                 grid-template-columns: repeat(2, 1fr);
@@ -466,7 +444,6 @@ $rejected_count = $conn->query("SELECT COUNT(*) as total FROM certificate_reques
             }
         }
 
-        /* Page header with accent */
         .page-header {
             margin-bottom: 24px;
             padding-bottom: 12px;
@@ -483,7 +460,6 @@ $rejected_count = $conn->query("SELECT COUNT(*) as total FROM certificate_reques
 
 <body>
     <div class="dashboard-container">
-        <!-- Sidebar -->
         <div class="sidebar">
             <div class="p-6 text-center border-b border-dark">
                 <div class="flex justify-center mb-4">
@@ -501,7 +477,6 @@ $rejected_count = $conn->query("SELECT COUNT(*) as total FROM certificate_reques
             </div>
 
             <nav class="flex-1 py-4">
-                <!-- Main Navigation -->
                 <a href="dashboard.php" class="menu-item"><i class="fas fa-tachometer-alt"></i>Dashboard</a>
                 <a href="residents/index.php" class="menu-item"><i class="fas fa-users"></i>Residents</a>
                 <a href="staff/index.php" class="menu-item"><i class="fas fa-user-tie"></i>Staff</a>
@@ -509,7 +484,6 @@ $rejected_count = $conn->query("SELECT COUNT(*) as total FROM certificate_reques
                 <a href="incidents.php" class="menu-item"><i class="fas fa-exclamation-triangle"></i>Incidents</a>
                 <a href="announcements.php" class="menu-item"><i class="fas fa-bullhorn"></i>Announcements</a>
 
-                <!-- REPORTS SECTION -->
                 <div class="border-t border-dark my-2"></div>
                 <p class="text-xs uppercase tracking-wider text-muted px-4 py-1">REPORTS</p>
 
@@ -517,24 +491,20 @@ $rejected_count = $conn->query("SELECT COUNT(*) as total FROM certificate_reques
                 <a href="demographics.php" class="menu-item"><i class="fas fa-users"></i>Demographics</a>
                 <a href="incident_reports.php" class="menu-item"><i class="fas fa-chart-line"></i>Incident Reports</a>
 
-                <!-- Profile -->
                 <div class="border-t border-dark my-2"></div>
                 <a href="profile.php" class="menu-item"><i class="fas fa-user-circle"></i>Profile</a>
             </nav>
 
-            <!-- Logout -->
             <div class="p-4 border-t border-dark">
                 <a href="logout.php" class="menu-item hover:bg-red-600/20"><i class="fas fa-sign-out-alt"></i>Logout</a>
             </div>
         </div>
-        <!-- Main Content -->
         <div class="main-content">
             <div class="content-wrapper">
                 <div class="page-header">
                     <h1>Certificate Requests</h1>
                 </div>
 
-                <!-- Stats Cards -->
                 <div class="stats-grid">
                     <div class="stat-card">
                         <div class="flex items-center">
@@ -583,18 +553,15 @@ $rejected_count = $conn->query("SELECT COUNT(*) as total FROM certificate_reques
                             </div>
                         </div>
                     </div>
-                    <!-- Stats Cards - with Total -->
                     <div class="stats-grid">
                         <div class="stat-card">
                             <p class="text-sm text-muted">Total Requests</p>
                             <p class="text-3xl font-bold text-light"><?= $requests->num_rows ?></p>
                         </div>
-                        <!-- existing cards... -->
                     </div>
                 </div>
 
-                <!-- Filter Section -->
-                <div class="filter-card">
+]                <div class="filter-card">
                     <div class="flex flex-wrap gap-4 items-end">
                         <div class="flex-1 min-w-[200px]">
                             <label class="block text-muted text-sm mb-1">Search</label>
@@ -621,7 +588,6 @@ $rejected_count = $conn->query("SELECT COUNT(*) as total FROM certificate_reques
                     </div>
                 </div>
 
-                <!-- Requests Table -->
                 <div class="table-container">
                     <table>
                         <thead>
@@ -653,7 +619,6 @@ $rejected_count = $conn->query("SELECT COUNT(*) as total FROM certificate_reques
             const search = document.getElementById('searchInput').value;
             const status = document.getElementById('statusSelect').value;
 
-            // Show loading indicator
             document.getElementById('requestsTableBody').innerHTML = `
         <tr>
             <td colspan="6" class="text-center py-8 text-muted">
@@ -663,8 +628,7 @@ $rejected_count = $conn->query("SELECT COUNT(*) as total FROM certificate_reques
         </tr>
     `;
 
-            // Use the API
-            fetch(`admin_reports_api.php?search=${encodeURIComponent(search)}&status=${encodeURIComponent(status)}`)
+            fetch(admin_reports_api.php?search=${encodeURIComponent(search)}&status=${encodeURIComponent(status)})
                 .then(response => response.text())
                 .then(data => {
                     document.getElementById('requestsTableBody').innerHTML = data;
@@ -682,7 +646,6 @@ $rejected_count = $conn->query("SELECT COUNT(*) as total FROM certificate_reques
                 });
         }
 
-        // Load on page load
         document.addEventListener('DOMContentLoaded', function() {
             filterRequests();
         });

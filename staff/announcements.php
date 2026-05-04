@@ -2,16 +2,16 @@
 require_once __DIR__ . '/../includes/config.php';
 require_once __DIR__ . '/../includes/auth.php';
 
-// Start session only if not already started
-if (session_status() === PHP_SESSION_NONE) {
-    session_start();
+$auth = new Auth();
+
+// Check session timeout (30 minutes)
+if (!$auth->checkSessionTimeout(2)) {
+    header('Location: /barangay_san_roque/public/login.php?timeout=1');
+    exit;
 }
 
 // Check if user is logged in and is staff
-if (!isset($_SESSION['user_id']) || $_SESSION['user_role'] != 'staff') {
-    header('Location: login.php');
-    exit;
-}
+$auth->checkAuth('staff');
 
 $conn = new mysqli(DB_HOST, DB_USER, DB_PASS, DB_NAME);
 
@@ -201,11 +201,10 @@ $announcements = $conn->query("SELECT * FROM announcements
 </head>
 <body class="bg-gray-50">
 
-    <!-- Navigation -->
+<!-- Navigation -->
     <nav class="nav-gradient text-white shadow-lg sticky top-0 z-50">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="flex justify-between items-center h-16">
-                <!-- Logo and Brand (left side) - REMOVED "Staff Portal" -->
                 <div class="flex items-center space-x-2 lg:space-x-3">
                     <div class="bg-white p-1 rounded-full shadow-md">
                         <img src="../assets/images/logo.jpg" alt="Logo" class="w-10 h-10 rounded-full object-cover">
@@ -214,31 +213,22 @@ $announcements = $conn->query("SELECT * FROM announcements
                 </div>
 
                 <?php
-                // Tukuyin ang kasalukuyang page filename
                 $current_page = basename($_SERVER['PHP_SELF']);
                 ?>
 
-                <!-- Desktop Menu - CENTERED (COMPRESSED like resident) -->
+                <!-- Desktop Menu - CENTERED  -->
                 <div class="hidden md:flex items-center justify-center flex-1 space-x-1 lg:space-x-2 xl:space-x-3">
                     <a href="dashboard.php" class="px-1.5 lg:px-2 py-2 text-xs lg:text-sm font-medium whitespace-nowrap transition
         <?php echo ($current_page == 'dashboard.php') ? 'text-white border-b-2 border-white' : 'text-white/90 hover:text-white'; ?>">
                         Dashboard
                     </a>
-                    <a href="appointments.php" class="px-1.5 lg:px-2 py-2 text-xs lg:text-sm font-medium whitespace-nowrap transition
-        <?php echo ($current_page == 'appointments.php') ? 'text-white border-b-2 border-white' : 'text-white/90 hover:text-white'; ?>">
-                        Appointments
-                    </a>
-                    <a href="blotter.php" class="px-1.5 lg:px-2 py-2 text-xs lg:text-sm font-medium whitespace-nowrap transition
-        <?php echo ($current_page == 'blotter.php') ? 'text-white border-b-2 border-white' : 'text-white/90 hover:text-white'; ?>">
-                        Blotter
-                    </a>
-                    <a href="incidents.php" class="px-1.5 lg:px-2 py-2 text-xs lg:text-sm font-medium whitespace-nowrap transition
-        <?php echo ($current_page == 'incidents.php') ? 'text-white border-b-2 border-white' : 'text-white/90 hover:text-white'; ?>">
-                        Incidents
-                    </a>
                     <a href="announcements.php" class="px-1.5 lg:px-2 py-2 text-xs lg:text-sm font-medium whitespace-nowrap transition
         <?php echo ($current_page == 'announcements.php') ? 'text-white border-b-2 border-white' : 'text-white/90 hover:text-white'; ?>">
                         Announcements
+                    </a>
+                    <a href="residents.php" class="px-1.5 lg:px-2 py-2 text-xs lg:text-sm font-medium whitespace-nowrap transition
+        <?php echo ($current_page == 'residents.php') ? 'text-white border-b-2 border-white' : 'text-white/90 hover:text-white'; ?>">
+                        Residents
                     </a>
                     <a href="profile.php" class="px-1.5 lg:px-2 py-2 text-xs lg:text-sm font-medium whitespace-nowrap transition
         <?php echo ($current_page == 'profile.php') ? 'text-white border-b-2 border-white' : 'text-white/90 hover:text-white'; ?>">
@@ -246,7 +236,6 @@ $announcements = $conn->query("SELECT * FROM announcements
                     </a>
                 </div>
 
-                <!-- User Menu (right side) - COMPACT: name and position only -->
                 <div class="flex items-center space-x-4">
                     <div class="hidden md:block text-right">
                         <p class="text-sm font-bold text-white whitespace-nowrap"><?= htmlspecialchars($staff['first_name'] . ' ' . $staff['last_name']) ?></p>
@@ -260,6 +249,7 @@ $announcements = $conn->query("SELECT * FROM announcements
         </div>
     </nav>
 
+    
     <!-- Main Content -->
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
 
@@ -345,11 +335,13 @@ $announcements = $conn->query("SELECT * FROM announcements
         </div>
     </div>
 
-    <!-- Footer -->
-    <footer class="bg-white border-t mt-10 py-6">
-        <div class="max-w-7xl mx-auto px-4 text-center">
-            <p class="text-gray-500 text-sm">© <?php echo date('Y'); ?> Barangay San Roque - Staff Portal</p>
+    <!-- Footer - Full width gradient -->
+    <footer class="nav-gradient text-white py-6">
+        <div class="text-center">
+            <p class="text-white/80 text-sm">© <?php echo date('Y'); ?> Barangay San Roque, Marikina City. All rights reserved.</p>
         </div>
     </footer>
+
+    
 </body>
 </html>

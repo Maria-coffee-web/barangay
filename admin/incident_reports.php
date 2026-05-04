@@ -559,7 +559,7 @@ function filterIncidents() {
     `;
     
     // Fetch from API
-    fetch(`admin_incidents_api.php?search=${encodeURIComponent(search)}&status=${encodeURIComponent(status)}`)
+    fetch(admin_incidents_api.php?search=${encodeURIComponent(search)}&status=${encodeURIComponent(status)})
         .then(response => response.text())
         .then(data => {
             document.getElementById('incidentsTableBody').innerHTML = data;

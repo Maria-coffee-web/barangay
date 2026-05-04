@@ -1,13 +1,12 @@
+<!-- // appointments -->
 <?php
 require_once __DIR__ . '/../includes/config.php';
 require_once __DIR__ . '/../includes/auth.php';
 
-// Start session only if not already started
 if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
 
-// Check if user is logged in and is admin
 if (!isset($_SESSION['user_id']) || $_SESSION['user_role'] != 'admin') {
     header('Location: ../public/login.php');
     exit;
@@ -17,7 +16,6 @@ $conn = new mysqli(DB_HOST, DB_USER, DB_PASS, DB_NAME);
 $message = '';
 $error = '';
 
-// Handle appointment status update
 if (isset($_POST['update_status'])) {
     $appointment_id = $_POST['appointment_id'];
     $new_status = $_POST['new_status'];
@@ -31,10 +29,8 @@ if (isset($_POST['update_status'])) {
     }
 }
 
-// Get filter status from URL
 $status_filter = isset($_GET['status']) ? $_GET['status'] : 'all';
 
-// Build query based on filter
 $query = "SELECT cr.*, u.first_name, u.last_name, u.email 
           FROM certificate_requests cr
           JOIN users u ON cr.user_id = u.id";
@@ -54,7 +50,6 @@ $query .= " ORDER BY
 
 $appointments = $conn->query($query);
 
-// Get counts for stats
 $pending_count = $conn->query("SELECT COUNT(*) as total FROM certificate_requests WHERE appointment_status = 'pending'")->fetch_assoc();
 $confirmed_count = $conn->query("SELECT COUNT(*) as total FROM certificate_requests WHERE appointment_status = 'confirmed'")->fetch_assoc();
 $completed_count = $conn->query("SELECT COUNT(*) as total FROM certificate_requests WHERE appointment_status = 'completed'")->fetch_assoc();
@@ -156,7 +151,7 @@ $cancelled_count = $conn->query("SELECT COUNT(*) as total FROM certificate_reque
         
         .transaction-code {
             font-family: monospace;
-            background: #2d3345;
+=            background: #2d3345;
             padding: 0.25rem 0.5rem;
             border-radius: 4px;
             color: var(--accent);
@@ -166,21 +161,18 @@ $cancelled_count = $conn->query("SELECT COUNT(*) as total FROM certificate_reque
 </head>
 <body class="p-4">
     <div class="max-w-7xl mx-auto">
-        <!-- Back to Dashboard -->
         <a href="dashboard.php" class="inline-flex items-center text-white/80 hover:text-white mb-4 transition">
             <i class="fas fa-arrow-left mr-2"></i> Back to Dashboard
         </a>
         
-        <!-- Header -->
         <div class="glass-card p-6 mb-6">
             <h1 class="text-3xl font-bold text-white flex items-center">
                 <i class="fas fa-calendar-check mr-3 text-accent"></i>
                 Appointment Management
             </h1>
-            <p class="text-muted mt-2">Manage all resident appointments</p>
+            <p class="text-muted mt-2 text-white">Manage all resident appointments</p>
         </div>
         
-        <!-- Messages -->
         <?php if ($message): ?>
             <div class="bg-green-500/20 border border-green-500/30 text-green-400 px-4 py-3 rounded mb-4">
                 <i class="fas fa-check-circle mr-2"></i> <?= $message ?>
@@ -192,8 +184,7 @@ $cancelled_count = $conn->query("SELECT COUNT(*) as total FROM certificate_reque
             </div>
         <?php endif; ?>
         
-        <!-- Stats Cards -->
-        <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6 text-white">
             <div class="stats-card">
                 <p class="text-sm text-muted">Pending</p>
                 <p class="text-2xl font-bold text-white"><?= $pending_count['total'] ?></p>
@@ -212,7 +203,6 @@ $cancelled_count = $conn->query("SELECT COUNT(*) as total FROM certificate_reque
             </div>
         </div>
         
-        <!-- Filter Tabs -->
         <div class="flex flex-wrap gap-2 mb-6">
             <a href="?status=all" class="filter-tab <?= $status_filter == 'all' ? 'active' : '' ?>">All</a>
             <a href="?status=pending" class="filter-tab <?= $status_filter == 'pending' ? 'active' : '' ?>">Pending</a>
@@ -221,11 +211,10 @@ $cancelled_count = $conn->query("SELECT COUNT(*) as total FROM certificate_reque
             <a href="?status=cancelled" class="filter-tab <?= $status_filter == 'cancelled' ? 'active' : '' ?>">Cancelled</a>
         </div>
         
-        <!-- Appointments Table -->
         <div class="glass-card p-6 overflow-x-auto">
             <table class="w-full">
                 <thead>
-                    <tr class="text-left text-muted border-b border-dark">
+                    <tr class="text-left text-white border-b border-dark">
                         <th class="pb-3">Transaction Code</th>
                         <th class="pb-3">Resident</th>
                         <th class="pb-3">Document</th>

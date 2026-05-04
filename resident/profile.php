@@ -103,7 +103,7 @@ $nav_user = $stmt->get_result()->fetch_assoc();
             font-family: 'Inter', sans-serif;
         }
 
-        /* Olive green colors from public/index.php */
+        /* Olive green colors - SAME AS dashboard.php */
         :root {
             --olive: #556B2F;
             --olive-light: #6B8E23;
@@ -121,15 +121,15 @@ $nav_user = $stmt->get_result()->fetch_assoc();
         .border-olive { border-color: var(--olive); }
         .hover\:bg-olive-dark:hover { background-color: #3D4F23; }
 
-        /* Navigation */
+        /* Navigation - SAME AS dashboard.php */
         .nav-olive { background-color: var(--olive); box-shadow: 0 4px 20px rgba(0,0,0,0.1); }
 
         /* Logo circle */
         .logo-circle { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; border: 2px solid white; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
 
-        /* Page header */
-        .page-header {
-            background: linear-gradient(135deg, var(--olive), var(--olive-light));
+        /* Page Header - SAME AS dashboard.php welcome banner */
+        .welcome-banner {
+            background: linear-gradient(135deg, var(--olive) 0%, var(--olive-light) 100%);
             border-radius: 24px;
             padding: 2rem;
             color: white;
@@ -137,18 +137,18 @@ $nav_user = $stmt->get_result()->fetch_assoc();
             overflow: hidden;
             margin-bottom: 2rem;
         }
-        .page-header::before {
+        .welcome-banner::after {
             content: '';
             position: absolute;
             top: -50%;
             right: -10%;
-            width: 300px;
-            height: 300px;
+            width: 200px;
+            height: 200px;
             background: rgba(255, 255, 255, 0.1);
             border-radius: 50%;
         }
 
-        /* Profile card */
+        /* Profile card - SAME AS dashboard cards */
         .profile-card {
             background: white;
             border-radius: 20px;
@@ -198,24 +198,25 @@ $nav_user = $stmt->get_result()->fetch_assoc();
         .form-input.readonly, .form-textarea.readonly { background: var(--bg-light); cursor: not-allowed; }
         .form-label { display: block; font-weight: 600; color: var(--text-dark); margin-bottom: 0.5rem; font-size: 0.95rem; }
 
-        /* Buttons */
+        /* Buttons - SAME AS dashboard.php */
         .btn-primary {
-            background: var(--olive); color: white; padding: 0.75rem 2rem; border-radius: 12px;
+            background: var(--olive); color: white; padding: 0.75rem 2rem; border-radius: 30px;
             font-weight: 600; transition: all 0.3s; display: inline-flex; align-items: center; border: none; cursor: pointer;
         }
         .btn-primary:hover { background: var(--olive-light); transform: translateY(-2px); box-shadow: 0 10px 20px rgba(85,107,47,0.2); }
+        
         .btn-outline {
-            background: white; color: var(--olive); padding: 0.75rem 2rem; border-radius: 12px;
+            background: transparent; color: var(--olive); padding: 0.75rem 2rem; border-radius: 30px;
             font-weight: 600; transition: all 0.3s; display: inline-flex; align-items: center; border: 2px solid var(--olive);
         }
-        .btn-outline:hover { background: var(--olive-soft); transform: translateY(-2px); }
+        .btn-outline:hover { background: var(--olive); color: white; transform: translateY(-2px); }
 
         /* Navigation links */
         .nav-link { position: relative; font-weight: 500; transition: all 0.3s ease; color: rgba(255,255,255,0.9); }
         .nav-link:hover { color: white; }
         .nav-link.active { color: white; font-weight: 600; border-bottom: 2px solid white; padding-bottom: 0.25rem; }
 
-        /* Button logout */
+        /* Button logout - SAME AS dashboard.php */
         .btn-logout { background: rgba(255,255,255,0.2); backdrop-filter: blur(5px); padding: 0.5rem 1rem; border-radius: 8px; transition: all 0.3s; color: white; display: flex; align-items: center; }
         .btn-logout:hover { background: rgba(255,255,255,0.3); }
 
@@ -231,49 +232,56 @@ $nav_user = $stmt->get_result()->fetch_assoc();
         .status-badge { padding: 0.25rem 0.75rem; border-radius: 30px; font-size: 0.75rem; font-weight: 600; display: inline-block; }
         .status-active { background: #D1FAE5; color: #065F46; }
         .status-inactive { background: #FEE2E2; color: #991B1B; }
+        
+        /* Section header - SAME AS dashboard.php */
+        .section-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+        .section-header .indicator {
+            width: 6px;
+            height: 28px;
+            background: var(--olive);
+            border-radius: 3px;
+            margin-right: 12px;
+        }
+        
+        body {
+            background-color: var(--bg-light);
+        }
     </style>
 </head>
 
-<body class="bg-gray-50">
+<body>
 
-    <!-- Navigation - Olive Green (matching resident dashboard) -->
+    <!-- Navigation - SAME AS dashboard.php -->
     <nav class="nav-olive text-white shadow-lg sticky top-0 z-50">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="flex justify-between items-center h-16">
-                <div class="flex items-center space-x-3">
-                    <img src="../assets/images/logo.jpg" alt="Logo" class="logo-circle">
-                    <span class="text-xl font-extrabold tracking-tight text-white">Barangay San Roque</span>
+                <div class="flex items-center space-x-2 lg:space-x-3">
+                    <div class="bg-white p-1 rounded-full shadow-md">
+                        <img src="../assets/images/logo.jpg" alt="Logo" class="w-10 h-10 rounded-full object-cover">
+                    </div>
+                    <span class="text-xl font-bold text-white">Barangay San Roque</span>
                 </div>
 
                 <?php $current_page = basename($_SERVER['PHP_SELF']); ?>
 
-                <div class="hidden md:flex items-center justify-center flex-1 space-x-1 lg:space-x-2 xl:space-x-4">
-                    <a href="dashboard.php" class="px-2 lg:px-3 py-2 text-xs lg:text-sm font-medium whitespace-nowrap transition
-                    <?php echo ($current_page == 'dashboard.php') ? 'text-white border-b-2 border-white' : 'text-white/90 hover:text-white'; ?>">
-                        Dashboard
-                    </a>
-                    <a href="services.php" class="px-2 lg:px-3 py-2 text-xs lg:text-sm font-medium whitespace-nowrap transition
-                    <?php echo ($current_page == 'services.php') ? 'text-white border-b-2 border-white' : 'text-white/90 hover:text-white'; ?>">
-                        Services
-                    </a>
-                    <a href="appointments.php" class="px-2 lg:px-3 py-2 text-xs lg:text-sm font-medium whitespace-nowrap transition
-                    <?php echo ($current_page == 'appointments.php') ? 'text-white border-b-2 border-white' : 'text-white/90 hover:text-white'; ?>">
-                        Appointments
-                    </a>
-                    <a href="profile.php" class="px-2 lg:px-3 py-2 text-xs lg:text-sm font-medium whitespace-nowrap transition
-                    <?php echo ($current_page == 'profile.php') ? 'text-white border-b-2 border-white' : 'text-white/90 hover:text-white'; ?>">
-                        Profile
-                    </a>
+                <div class="hidden md:flex items-center justify-center flex-1 space-x-1 lg:space-x-2 xl:space-x-3">
+                    <a href="dashboard.php" class="px-1.5 lg:px-2 py-2 text-xs lg:text-sm font-medium whitespace-nowrap transition <?php echo ($current_page == 'dashboard.php') ? 'text-white border-b-2 border-white' : 'text-white/90 hover:text-white'; ?>">Dashboard</a>
+                    <a href="services.php" class="px-1.5 lg:px-2 py-2 text-xs lg:text-sm font-medium whitespace-nowrap transition <?php echo ($current_page == 'services.php') ? 'text-white border-b-2 border-white' : 'text-white/90 hover:text-white'; ?>">Services</a>
+                    <a href="appointments.php" class="px-1.5 lg:px-2 py-2 text-xs lg:text-sm font-medium whitespace-nowrap transition <?php echo ($current_page == 'appointments.php') ? 'text-white border-b-2 border-white' : 'text-white/90 hover:text-white'; ?>">Appointments</a>
+                    <a href="profile.php" class="px-1.5 lg:px-2 py-2 text-xs lg:text-sm font-medium whitespace-nowrap transition <?php echo ($current_page == 'profile.php') ? 'text-white border-b-2 border-white' : 'text-white/90 hover:text-white'; ?>">Profile</a>
                 </div>
 
                 <div class="flex items-center space-x-4">
                     <div class="hidden md:block text-right">
-                        <p class="text-sm font-bold text-white"><?php echo htmlspecialchars($nav_user['first_name'] . ' ' . $nav_user['last_name']); ?></p>
-                        <p class="text-xs text-white/80 font-medium">Resident</p>
+                        <p class="text-sm font-bold text-white whitespace-nowrap"><?php echo htmlspecialchars($nav_user['first_name'] . ' ' . $nav_user['last_name']); ?></p>
+                        <p class="text-xs text-white/80 font-medium whitespace-nowrap">Resident</p>
                     </div>
-                    <a href="logout.php" onclick="return confirm('Are you sure you want to logout?')" class="btn-logout">
-                        <i class="fas fa-sign-out-alt mr-2"></i>
-                        <span class="hidden md:inline font-medium">Logout</span>
+                    <a href="logout.php" onclick="return confirm('Are you sure you want to logout?')" class="bg-white/20 hover:bg-white/30 text-white px-4 py-2 rounded-lg transition text-sm font-medium backdrop-blur-sm flex items-center">
+                        <i class="fas fa-sign-out-alt mr-2"></i> Logout
                     </a>
                 </div>
             </div>
@@ -281,16 +289,18 @@ $nav_user = $stmt->get_result()->fetch_assoc();
     </nav>
 
     <!-- Main Content -->
-    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
 
-        <!-- Page Header -->
-        <div class="page-header">
-            <div class="relative z-10">
-                <h1 class="text-3xl font-extrabold mb-2 tracking-tight flex items-center">
-                    <i class="fas fa-user-circle mr-3"></i>
-                    My Profile
-                </h1>
-                <p class="text-white/90 text-lg font-light">Manage your personal information and settings.</p>
+        <!-- Page Header - SAME AS dashboard.php welcome banner -->
+        <div class="welcome-banner">
+            <div class="flex items-center justify-between relative z-10">
+                <div>
+                    <h1 class="text-3xl font-bold mb-2">My Profile</h1>
+                    <p class="text-white/90 text-lg">Manage your personal information and settings.</p>
+                </div>
+                <div class="hidden md:block bg-white/20 backdrop-blur-lg rounded-full p-4">
+                    <i class="fas fa-user-circle text-4xl"></i>
+                </div>
             </div>
         </div>
 
@@ -339,38 +349,38 @@ $nav_user = $stmt->get_result()->fetch_assoc();
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
                     <!-- Left Column - Personal Information -->
                     <div>
-                        <h3 class="text-lg font-extrabold text-gray-800 mb-4 flex items-center">
-                            <i class="fas fa-user text-olive mr-2"></i>
-                            Personal Information
-                        </h3>
+                        <div class="section-header mb-4">
+                            <span class="indicator"></span>
+                            <h3 class="text-lg font-bold text-olive">Personal Information</h3>
+                        </div>
                         <div class="space-y-4">
                             <div>
-                                <label class="form-label"><i class="fas fa-tag mr-2 text-olive"></i> First Name</label>
+                                <label class="form-label"><i class="fas fa-tag mr-2 text-olive w-5"></i> First Name</label>
                                 <input type="text" value="<?php echo htmlspecialchars($user['first_name']); ?>"
-                                    class="w-full px-3 py-2 border border-gray-300 rounded-lg bg-gray-50 text-gray-700 cursor-not-allowed" readonly>
+                                    class="form-input bg-gray-50 cursor-not-allowed" readonly>
                             </div>
                             <div>
-                                <label class="form-label"><i class="fas fa-tag mr-2 text-olive"></i> Last Name</label>
+                                <label class="form-label"><i class="fas fa-tag mr-2 text-olive w-5"></i> Last Name</label>
                                 <input type="text" value="<?php echo htmlspecialchars($user['last_name']); ?>"
-                                    class="w-full px-3 py-2 border border-gray-300 rounded-lg bg-gray-50 text-gray-700 cursor-not-allowed" readonly>
+                                    class="form-input bg-gray-50 cursor-not-allowed" readonly>
                             </div>
                             <div>
-                                <label class="form-label"><i class="fas fa-envelope mr-2 text-olive"></i> Email Address</label>
+                                <label class="form-label"><i class="fas fa-envelope mr-2 text-olive w-5"></i> Email Address</label>
                                 <input type="email" value="<?php echo htmlspecialchars($user['email']); ?>"
-                                    class="w-full px-3 py-2 border border-gray-300 rounded-lg bg-gray-50 text-gray-700 cursor-not-allowed" readonly>
+                                    class="form-input bg-gray-50 cursor-not-allowed" readonly>
                             </div>
                             <?php if (!empty($user['birth_date'])): ?>
                                 <div>
-                                    <label class="form-label"><i class="fas fa-birthday-cake mr-2 text-olive"></i> Birth Date</label>
+                                    <label class="form-label"><i class="fas fa-birthday-cake mr-2 text-olive w-5"></i> Birth Date</label>
                                     <input type="text" value="<?php echo date('F j, Y', strtotime($user['birth_date'])); ?>"
-                                        class="w-full px-3 py-2 border border-gray-300 rounded-lg bg-gray-50 text-gray-700 cursor-not-allowed" readonly>
+                                        class="form-input bg-gray-50 cursor-not-allowed" readonly>
                                 </div>
                             <?php endif; ?>
                             <?php if (!empty($user['gender'])): ?>
                                 <div>
-                                    <label class="form-label"><i class="fas fa-venus-mars mr-2 text-olive"></i> Gender</label>
+                                    <label class="form-label"><i class="fas fa-venus-mars mr-2 text-olive w-5"></i> Gender</label>
                                     <input type="text" value="<?php echo htmlspecialchars($user['gender']); ?>"
-                                        class="w-full px-3 py-2 border border-gray-300 rounded-lg bg-gray-50 text-gray-700 cursor-not-allowed" readonly>
+                                        class="form-input bg-gray-50 cursor-not-allowed" readonly>
                                 </div>
                             <?php endif; ?>
                         </div>
@@ -378,30 +388,30 @@ $nav_user = $stmt->get_result()->fetch_assoc();
 
                     <!-- Right Column - Contact Information -->
                     <div>
-                        <h3 class="text-lg font-extrabold text-gray-800 mb-4 flex items-center">
-                            <i class="fas fa-address-book text-olive mr-2"></i>
-                            Contact Information
-                        </h3>
+                        <div class="section-header mb-4">
+                            <span class="indicator"></span>
+                            <h3 class="text-lg font-bold text-olive">Contact Information</h3>
+                        </div>
                         <div class="space-y-4">
                             <div>
-                                <label class="form-label"><i class="fas fa-phone mr-2 text-olive"></i> Phone Number</label>
+                                <label class="form-label"><i class="fas fa-phone mr-2 text-olive w-5"></i> Phone Number</label>
                                 <input type="text" name="phone" value="<?php echo htmlspecialchars($user['phone'] ?? ''); ?>"
-                                    placeholder="e.g., 09123456789" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:border-olive focus:ring focus:ring-olive/20">
+                                    placeholder="e.g., 09123456789" class="form-input">
                             </div>
                             <div>
-                                <label class="form-label"><i class="fas fa-map-marker-alt mr-2 text-olive"></i> Complete Address</label>
-                                <textarea name="address" rows="4" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:border-olive focus:ring focus:ring-olive/20"><?php echo htmlspecialchars($user['address'] ?? ''); ?></textarea>
+                                <label class="form-label"><i class="fas fa-map-marker-alt mr-2 text-olive w-5"></i> Complete Address</label>
+                                <textarea name="address" rows="4" class="form-textarea" placeholder="Enter your complete address"><?php echo htmlspecialchars($user['address'] ?? ''); ?></textarea>
                             </div>
                             <div>
-                                <label class="form-label"><i class="fas fa-briefcase mr-2 text-olive"></i> Occupation</label>
+                                <label class="form-label"><i class="fas fa-briefcase mr-2 text-olive w-5"></i> Occupation</label>
                                 <input type="text" name="occupation" value="<?php echo htmlspecialchars($user['occupation'] ?? ''); ?>"
-                                    placeholder="e.g., Employed, Student, Self-employed" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:border-olive focus:ring focus:ring-olive/20">
+                                    placeholder="e.g., Employed, Student, Self-employed" class="form-input">
                             </div>
                             <?php if (!empty($user['civil_status'])): ?>
                                 <div>
-                                    <label class="form-label"><i class="fas fa-heart mr-2 text-olive"></i> Civil Status</label>
+                                    <label class="form-label"><i class="fas fa-heart mr-2 text-olive w-5"></i> Civil Status</label>
                                     <input type="text" value="<?php echo htmlspecialchars($user['civil_status']); ?>"
-                                        class="w-full px-3 py-2 border border-gray-300 rounded-lg bg-gray-50 text-gray-700 cursor-not-allowed" readonly>
+                                        class="form-input bg-gray-50 cursor-not-allowed" readonly>
                                 </div>
                             <?php endif; ?>
                         </div>
@@ -410,9 +420,10 @@ $nav_user = $stmt->get_result()->fetch_assoc();
 
                 <!-- Account Information Summary -->
                 <div class="mt-8 info-card">
-                    <h4 class="font-extrabold text-gray-800 mb-3 flex items-center">
-                        <i class="fas fa-shield-alt text-olive mr-2"></i> Account Information
-                    </h4>
+                    <div class="section-header mb-3">
+                        <span class="indicator"></span>
+                        <h4 class="font-bold text-olive">Account Information</h4>
+                    </div>
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
                         <div>
                             <span class="text-gray-500">Account Status:</span>
@@ -469,9 +480,9 @@ $nav_user = $stmt->get_result()->fetch_assoc();
         </div>
     </div>
 
-    <!-- Footer -->
-    <footer class="bg-olive text-white mt-10 py-6">
-        <div class="max-w-7xl mx-auto px-4 text-center">
+    <!-- Footer - SAME AS dashboard.php -->
+    <footer class="bg-olive text-white py-6 mt-10">
+        <div class="text-center">
             <p class="text-olive-soft text-sm font-light">© <?= date('Y'); ?> Barangay San Roque, Marikina City. All rights reserved.</p>
         </div>
     </footer>

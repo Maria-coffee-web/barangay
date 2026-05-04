@@ -356,6 +356,16 @@ $announcements = $conn->query("SELECT a.*, u.first_name, u.last_name
             </div>
         </div>
     </div>
+    <?php if (isset($_SESSION['success_msg'])): ?>
+    <script>
+        // Use a modern browser alert or a simple JavaScript alert
+        alert("<?php echo $_SESSION['success_msg']; ?>");
+    </script>
+    <?php 
+    // Clear the message so it doesn't pop up again on refresh
+    unset($_SESSION['success_msg']); 
+    ?>
+<?php endif; ?>
 </body>
 
 </html>

@@ -1,13 +1,12 @@
+<!-- admin/residents/view -->
 <?php
 require_once __DIR__ . '/../../includes/config.php';
 require_once __DIR__ . '/../../includes/auth.php';
 
-// Start session only if not already started
 if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
 
-// Check if user is logged in and is admin
 if(!isset($_SESSION['user_id']) || $_SESSION['user_role'] != 'admin') {
     header('Location: ../login.php');
     exit;
@@ -22,7 +21,6 @@ $user_id = intval($_GET['id']);
 
 $conn = new mysqli(DB_HOST, DB_USER, DB_PASS, DB_NAME);
 
-// Get resident details with profile
 $query = "SELECT u.*, rp.* FROM users u 
           LEFT JOIN resident_profiles rp ON u.id = rp.user_id 
           WHERE u.id = $user_id AND u.role = 'resident'";
@@ -47,7 +45,6 @@ $resident = $result->fetch_assoc();
     <style>
         * { font-family: 'Inter', sans-serif; }
         
-        /* Dark theme colors - matching dashboard */
         :root {
             --bg-dark: #0f1219;
             --bg-card: #1a1f2e;
@@ -67,7 +64,6 @@ $resident = $result->fetch_assoc();
             padding: 0;
         }
         
-        /* Layout */
         .flex {
             display: flex;
         }
@@ -76,7 +72,6 @@ $resident = $result->fetch_assoc();
             height: 100vh;
         }
         
-        /* Sidebar */
         .sidebar {
             background: var(--bg-sidebar);
             color: var(--text-light);
@@ -102,7 +97,6 @@ $resident = $result->fetch_assoc();
             border-radius: 4px;
         }
         
-        /* Menu items */
         .menu-item {
             display: flex;
             align-items: center;
@@ -127,7 +121,6 @@ $resident = $result->fetch_assoc();
             margin-right: 12px;
         }
         
-        /* Main content */
         .main-content {
             flex: 1;
             overflow-y: auto;
@@ -135,7 +128,6 @@ $resident = $result->fetch_assoc();
             background: var(--bg-dark);
         }
         
-        /* Back link */
         .back-link {
             display: inline-flex;
             align-items: center;
@@ -151,7 +143,6 @@ $resident = $result->fetch_assoc();
             transform: translateX(-5px);
         }
         
-        /* Card */
         .card {
             background: var(--bg-card);
             border: 1px solid var(--border-dark);
@@ -159,7 +150,6 @@ $resident = $result->fetch_assoc();
             overflow: hidden;
         }
         
-        /* Card header */
         .card-header {
             background: var(--accent);
             padding: 16px 24px;
@@ -172,12 +162,10 @@ $resident = $result->fetch_assoc();
             margin: 0;
         }
         
-        /* Card body */
         .card-body {
             padding: 24px;
         }
         
-        /* Section title */
         .section-title {
             font-size: 16px;
             font-weight: 600;
@@ -192,14 +180,12 @@ $resident = $result->fetch_assoc();
             color: var(--accent);
         }
         
-        /* Info grid */
         .info-grid {
             display: grid;
             grid-template-columns: repeat(2, 1fr);
             gap: 24px;
         }
         
-        /* Info item */
         .info-label {
             font-size: 12px;
             color: var(--text-muted);
@@ -213,14 +199,12 @@ $resident = $result->fetch_assoc();
             font-weight: 500;
         }
         
-        /* Divider */
         .divider {
             height: 1px;
             background: var(--border-dark);
             margin: 24px 0;
         }
         
-        /* Status badge */
         .status-badge {
             padding: 4px 8px;
             border-radius: 9999px;
@@ -278,14 +262,12 @@ $resident = $result->fetch_assoc();
             transform: translateY(-2px);
         }
         
-        /* Actions container */
         .actions {
             display: flex;
             gap: 16px;
             margin-top: 32px;
         }
         
-        /* Responsive */
         @media (max-width: 768px) {
             .info-grid {
                 grid-template-columns: 1fr;
@@ -306,12 +288,10 @@ $resident = $result->fetch_assoc();
             }
         }
         
-        /* Space-y utility */
         .space-y-3 > * + * {
             margin-top: 12px;
         }
         
-        /* Grid gap */
         .gap-6 {
             gap: 24px;
         }
@@ -319,7 +299,6 @@ $resident = $result->fetch_assoc();
 </head>
 <body>
     <div class="flex h-screen">
-        <!-- Sidebar -->
         <div class="sidebar">
             <div class="p-6 text-center border-b" style="border-bottom: 1px solid var(--border-dark);">
                 <div class="flex justify-center mb-4">
@@ -381,31 +360,24 @@ $resident = $result->fetch_assoc();
             </div>
         </div>
         
-        <!-- Main Content -->
         <div class="main-content">
-            <!-- Back Link -->
             <a href="index.php" class="back-link">
                 <i class="fas fa-arrow-left"></i>
                 Back to Residents
             </a>
             
-            <!-- Main Card -->
             <div class="card">
-                <!-- Header -->
                 <div class="card-header">
                     <h2>Resident Details</h2>
                 </div>
                 
-                <!-- Content -->
                 <div class="card-body">
-                    <!-- Personal Information Section -->
                     <div class="section-title">
                         <i class="fas fa-user-circle"></i>
                         Personal Information
                     </div>
                     
                     <div class="info-grid">
-                        <!-- Left Column -->
                         <div class="space-y-3">
                             <div>
                                 <span class="info-label">Full Name</span>
@@ -438,7 +410,6 @@ $resident = $result->fetch_assoc();
                             </div>
                         </div>
                         
-                        <!-- Right Column -->
                         <div class="space-y-3">
                             <div>
                                 <span class="info-label">Civil Status</span>
@@ -452,17 +423,14 @@ $resident = $result->fetch_assoc();
                         </div>
                     </div>
                     
-                    <!-- Divider -->
                     <div class="divider"></div>
                     
-                    <!-- Contact Information Section -->
                     <div class="section-title">
                         <i class="fas fa-address-card"></i>
                         Contact Information
                     </div>
                     
                     <div class="info-grid">
-                        <!-- Left Column -->
                         <div class="space-y-3">
                             <div>
                                 <span class="info-label">Email Address</span>
@@ -475,7 +443,6 @@ $resident = $result->fetch_assoc();
                             </div>
                         </div>
                         
-                        <!-- Right Column -->
                         <div class="space-y-3">
                             <div>
                                 <span class="info-label">Address</span>
@@ -484,17 +451,14 @@ $resident = $result->fetch_assoc();
                         </div>
                     </div>
                     
-                    <!-- Divider -->
                     <div class="divider"></div>
                     
-                    <!-- Account Information Section -->
                     <div class="section-title">
                         <i class="fas fa-cog"></i>
                         Account Information
                     </div>
                     
                     <div class="info-grid">
-                        <!-- Left Column -->
                         <div class="space-y-3">
                             <div>
                                 <span class="info-label">Status</span>
@@ -514,7 +478,6 @@ $resident = $result->fetch_assoc();
                             </div>
                         </div>
                         
-                        <!-- Right Column -->
                         <div class="space-y-3">
                             <div>
                                 <span class="info-label">Registered On</span>
@@ -529,21 +492,7 @@ $resident = $result->fetch_assoc();
                             <?php endif; ?>
                         </div>
                     </div>
-                    
-                    <!-- Action Buttons -->
-                    <div class="actions">
-                        <a href="edit.php?id=<?php echo $resident['id']; ?>" 
-                           class="action-btn edit">
-                            <i class="fas fa-edit"></i>
-                            Edit Resident
-                        </a>
-                        <a href="delete.php?id=<?php echo $resident['id']; ?>" 
-                           class="action-btn delete"
-                           onclick="return confirm('Are you sure you want to delete this resident?')">
-                            <i class="fas fa-trash"></i>
-                            Delete Resident
-                        </a>
-                    </div>
+                                       
                 </div>
             </div>
         </div>

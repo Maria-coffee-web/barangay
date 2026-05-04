@@ -1,3 +1,4 @@
+<!-- reports_api -->
 <?php
 require_once __DIR__ . '/../includes/config.php';
 require_once __DIR__ . '/../includes/auth.php';
@@ -21,7 +22,7 @@ $query = "SELECT cr.*, u.first_name, u.last_name, u.email
 
 if (!empty($search)) {
     $search = $conn->real_escape_string($search);
-    $query .= " AND (u.first_name LIKE '%$search%' OR u.last_name LIKE '%$search%' OR u.email LIKE '%$search%' OR cr.certificate_type LIKE '%$search%' OR cr.tracking_code LIKE '%$search%')";
+    $query .= " AND (u.first_name LIKE '%$search%' OR u.last_name LIKE '%$search%' OR u.email LIKE '%$search%' OR cr.appointment_type LIKE '%$search%' OR cr.transaction_code LIKE '%$search%')";
 }
 
 if (!empty($status)) {
@@ -38,12 +39,12 @@ if ($result->num_rows > 0) {
     while ($row = $result->fetch_assoc()) {
         ?>
         <tr>
-            <td class="font-mono"><?= htmlspecialchars($row['tracking_code']) ?></td>
+            <td class="font-mono"><?= htmlspecialchars($row['transaction_code']) ?></td>
             <td>
                 <?= htmlspecialchars($row['first_name'] . ' ' . $row['last_name']) ?>
                 <div class="text-xs text-muted"><?= htmlspecialchars($row['email']) ?></div>
             </td>
-            <td><?= htmlspecialchars($row['certificate_type']) ?></td>
+            <td><?= htmlspecialchars($row['appointment_type']) ?></td>
             <td><?= date('M d, Y', strtotime($row['request_date'])) ?></td>
             <td>
                 <span class="status-badge status-<?= $row['status'] ?>">

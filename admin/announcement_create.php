@@ -2,12 +2,10 @@
 require_once __DIR__ . '/../includes/config.php';
 require_once __DIR__ . '/../includes/auth.php';
 
-// Start session only if not already started
 if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
 
-// Check if user is logged in and is admin
 if(!isset($_SESSION['user_id']) || $_SESSION['user_role'] != 'admin') {
     header('Location: login.php');
     exit;
@@ -15,21 +13,23 @@ if(!isset($_SESSION['user_id']) || $_SESSION['user_role'] != 'admin') {
 
 $conn = new mysqli(DB_HOST, DB_USER, DB_PASS, DB_NAME);
 $error = '';
-$success = '';
 
 if($_SERVER['REQUEST_METHOD'] == 'POST') {
-    $title = $conn->real_escape_string($_POST['title']);
-    $content = $conn->real_escape_string($_POST['content']);
-    $priority = $_POST['priority'];
+    $title = $_POST['title'];
+    $content = $_POST['content'];
+    $priority = $_POST['priority']; // Matches the name in the HTML
     $target_audience = $_POST['target_audience'];
     $is_published = isset($_POST['is_published']) ? 1 : 0;
     $created_by = $_SESSION['user_id'];
     
-    $query = "INSERT INTO announcements (title, content, priority, target_audience, is_published, created_by) 
-              VALUES ('$title', '$content', '$priority', '$target_audience', $is_published, $created_by)";
+    // Using Prepared Statement for safety
+    $stmt = $conn->prepare("INSERT INTO announcements (title, content, priority, target_audience, is_published, created_by) VALUES (?, ?, ?, ?, ?, ?)");
+    $stmt->bind_param("ssssii", $title, $content, $priority, $target_audience, $is_published, $created_by);
     
-    if($conn->query($query)) {
-        $_SESSION['success'] = "Announcement created successfully!";
+    if($stmt->execute()) {
+        // Set the alert message
+        $_SESSION['success_msg'] = "Announcement created successfully!";
+        // Redirect back to the list
         header('Location: announcements.php');
         exit;
     } else {
@@ -314,7 +314,7 @@ if($_SERVER['REQUEST_METHOD'] == 'POST') {
                         <!-- Priority -->
                         <div>
                             <label class="form-label">Importance</label>
-                            <select name="importance" class="form-select">
+                            <select name="priority" class="form-select">
                                 <option value="normal">Normal</option>
                                 <option value="high">High</option>
                                 <option value="low">Low</option>

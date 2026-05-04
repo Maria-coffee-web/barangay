@@ -1,13 +1,10 @@
 <?php
-session_start();
+require_once __DIR__ . '/../includes/config.php';
+require_once __DIR__ . '/../includes/auth.php';
 
-// Clear all session variables
-$_SESSION = array();
+$auth = new Auth();
+$auth->logout();
 
-// Destroy the session
-session_destroy();
-
-// Redirect to login page
-header('Location: login.php');
+header('Location: /barangay_san_roque/public/login.php?logout=1');
 exit;
 ?>

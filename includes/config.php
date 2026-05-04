@@ -9,6 +9,7 @@ define('DB_NAME', 'barangay_san_roque');
 define('APP_NAME', 'Barangay San Roque');
 define('APP_URL', 'http://localhost/Barangay_SAN_ROQUE');
 define('APP_EMAIL', 'noreply@barangaysanroque.gov.ph');
+define('ANTHROPIC_API_KEY', 'sk-ant-api03-xxxxxxxxxxxxxx...');
 
 // ===== ENVIRONMENT SETTINGS =====
 define('ENVIRONMENT', 'development'); // 'development' or 'production'
@@ -20,8 +21,8 @@ if (session_status() === PHP_SESSION_NONE) {
 }
 
 // Session timeout settings (in seconds)
-define('TIMEOUT_RESIDENT', 3600);  // 1 hour
-define('TIMEOUT_STAFF', 3600);     // 1 hour
+define('TIMEOUT_RESIDENT', 120);  // 1 hour
+define('TIMEOUT_STAFF', 120);     // 1 hour
 define('TIMEOUT_ADMIN', 3600);     // 1 hour
 
 // Check session timeout for logged-in users
@@ -66,22 +67,9 @@ if (isset($_SESSION['user_id']) && isset($_SESSION['last_activity'])) {
         // Destroy session
         session_destroy();
 
-        // Redirect to login with timeout message
-        $current_page = $_SERVER['REQUEST_URI'];
-        if (strpos($current_page, '/admin/') !== false) {
-            header('Location: ' . APP_URL . '/admin/login.php?timeout=1');
-        } elseif (strpos($current_page, '/staff/') !== false) {
-            header('Location: ' . APP_URL . '/staff/login.php?timeout=1');
-        } else {
-            header('Location: ' . APP_URL . '/public/login.php?timeout=1');
-        }
+        // Redirecting to Public Login
+        header('Location: ' . APP_URL . '/public/login.php?timeout=1');
         exit();
-
-        // Check if user is logged in and is admin
-        if (!isset($_SESSION['user_id']) || $_SESSION['user_role'] != 'admin') {
-            header('Location: ' . APP_URL . '/public/login.php');
-            exit;
-        }
     }
 }
 

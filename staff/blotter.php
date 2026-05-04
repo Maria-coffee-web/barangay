@@ -1,6 +1,7 @@
 <?php
 require_once __DIR__ . '/../includes/config.php';
 require_once __DIR__ . '/../includes/auth.php';
+require_once __DIR__ . '/includes/timeout_check.php';
 
 // Start session only if not already started
 if (session_status() === PHP_SESSION_NONE) {

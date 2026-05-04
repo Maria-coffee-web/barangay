@@ -1,6 +1,7 @@
 <?php
 require_once __DIR__ . '/../includes/config.php';
 
+
 // Hindi na kailangan ng session_start() dito dahil nasa config.php na
 
 if (!isset($_SESSION['user_id']) || $_SESSION['user_role'] != 'staff') {

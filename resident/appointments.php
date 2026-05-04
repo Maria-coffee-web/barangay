@@ -51,37 +51,79 @@ $cancelled_count = $conn->query("SELECT COUNT(*) as total FROM certificate_reque
             font-family: 'Inter', sans-serif;
         }
 
+        /* Olive green colors - SAME AS book_appointment.php */
         :root {
             --olive: #556B2F;
             --olive-light: #6B8E23;
             --olive-soft: #A9BA9D;
+            --bg-light: #F8FAFC;
+            --text-dark: #1E293B;
+            --gray-soft: #E2E8F0;
         }
 
+        .bg-olive {
+            background-color: var(--olive);
+        }
+
+        .bg-olive-light {
+            background-color: var(--olive-light);
+        }
+
+        .bg-olive-soft {
+            background-color: var(--olive-soft);
+        }
+
+        .text-olive {
+            color: var(--olive);
+        }
+
+        .text-olive-light {
+            color: var(--olive-light);
+        }
+
+        .border-olive {
+            border-color: var(--olive);
+        }
+
+        /* Body background - SAME AS book_appointment.php */
         body {
-            background: linear-gradient(135deg, #667a4c 0%, #556B2F 100%);
+            background: linear-gradient(135deg, var(--olive) 0%, var(--olive-light) 100%);
             min-height: 100vh;
+            padding: 2rem;
         }
 
-        .glass-card {
-            background: rgba(255, 255, 255, 0.95);
-            backdrop-filter: blur(10px);
-            border-radius: 20px;
-            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+        /* Content card - SAME AS book_appointment.php */
+        .content-card {
+            background: white;
+            border-radius: 24px;
+            padding: 2rem;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+            max-width: 1280px;
+            margin: 0 auto;
         }
 
+        /* Stats cards */
         .stats-card {
             background: white;
-            border-radius: 16px;
+            border-radius: 20px;
             padding: 1.5rem;
             box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+            transition: all 0.3s ease;
+            border: 1px solid #d1d5db;
             border-bottom: 4px solid var(--olive);
         }
 
+        .stats-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 25px -5px rgba(85, 107, 47, 0.15);
+        }
+
+        /* Appointment cards */
         .appointment-card {
             background: white;
             border-radius: 16px;
             padding: 1.5rem;
-            border: 1px solid #e5e7eb;
+            border: 1px solid var(--gray-soft);
             transition: all 0.3s;
             border-left: 6px solid transparent;
         }
@@ -107,6 +149,7 @@ $cancelled_count = $conn->query("SELECT COUNT(*) as total FROM certificate_reque
             border-left-color: #EF4444;
         }
 
+        /* Status badges */
         .status-badge {
             padding: 0.25rem 0.75rem;
             border-radius: 20px;
@@ -134,6 +177,7 @@ $cancelled_count = $conn->query("SELECT COUNT(*) as total FROM certificate_reque
             color: #991B1B;
         }
 
+        /* Transaction code */
         .transaction-code {
             font-family: monospace;
             background: #f3f4f6;
@@ -142,42 +186,113 @@ $cancelled_count = $conn->query("SELECT COUNT(*) as total FROM certificate_reque
             font-weight: 600;
             color: var(--olive);
         }
+
+        /* Back button - SAME AS book_appointment.php */
+        .btn-back {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: white;
+            color: var(--olive);
+            padding: 0.5rem 1.25rem;
+            border-radius: 30px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            margin-bottom: 1.5rem;
+        }
+
+        .btn-back:hover {
+            background: var(--olive-soft);
+            color: white;
+            transform: translateX(-5px);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15);
+        }
+
+        /* Primary button - SAME AS book_appointment.php */
+        .btn-primary {
+            background: var(--olive);
+            color: white;
+            padding: 0.5rem 1.25rem;
+            border-radius: 30px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-primary:hover {
+            background: var(--olive-light);
+            transform: translateY(-2px);
+            box-shadow: 0 10px 15px -5px rgba(85, 107, 47, 0.3);
+        }
+
+        /* Title style */
+        .page-title {
+            font-size: 1.875rem;
+            font-weight: 700;
+            color: var(--olive);
+            margin-bottom: 0.5rem;
+        }
+
+        .page-subtitle {
+            color: #6B7280;
+            margin-bottom: 1.5rem;
+        }
     </style>
 </head>
 
-<body class="p-4">
+<body>
     <div class="max-w-7xl mx-auto">
-        <!-- Back to Dashboard -->
-        <a href="dashboard.php" class="inline-flex items-center text-white mb-4 hover:text-white/80">
-            <i class="fas fa-arrow-left mr-2"></i> Back to Dashboard
+        <!-- Back Button - SAME AS book_appointment.php -->
+        <a href="dashboard.php" class="btn-back">
+            <i class="fas fa-arrow-left"></i> 
+            <span>Back to Dashboard</span>
         </a>
 
-        <!-- Main Card -->
-        <div class="glass-card p-8">
-            <div class="flex items-center justify-between mb-6">
-                <h1 class="text-3xl font-bold text-olive">📋 My Appointments</h1>
-                <a href="book_appointment.php" class="bg-olive text-white px-4 py-2 rounded-lg hover:bg-olive-light transition">
-                    <i class="fas fa-plus mr-2"></i> New Appointment
+        <!-- Main Content Card - SAME AS book_appointment.php -->
+        <div class="content-card">
+            <!-- Header - NO NAVIGATION BAR, just title and new appointment button -->
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-8">
+                <div>
+                    <h1 class="page-title">📋 My Appointments</h1>
+                    <p class="page-subtitle">View and manage your appointment requests</p>
+                </div>
+                <a href="book_appointment.php" class="btn-primary">
+                    <i class="fas fa-plus"></i> New Appointment
                 </a>
             </div>
 
-            <!-- Stats Cards -->
-            <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-8">
+            <!-- Stats Cards Grid -->
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
                 <div class="stats-card">
-                    <p class="text-sm text-gray-500">Pending</p>
-                    <p class="text-2xl font-bold text-olive"><?= $pending_count['total'] ?></p>
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-gray-500 text-sm font-medium">Pending</span>
+                        <i class="fas fa-clock text-yellow-500"></i>
+                    </div>
+                    <p class="text-2xl font-bold text-gray-800"><?= $pending_count['total'] ?></p>
                 </div>
                 <div class="stats-card">
-                    <p class="text-sm text-gray-500">Confirmed</p>
-                    <p class="text-2xl font-bold text-olive"><?= $confirmed_count['total'] ?></p>
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-gray-500 text-sm font-medium">Confirmed</span>
+                        <i class="fas fa-check-circle text-blue-500"></i>
+                    </div>
+                    <p class="text-2xl font-bold text-gray-800"><?= $confirmed_count['total'] ?></p>
                 </div>
                 <div class="stats-card">
-                    <p class="text-sm text-gray-500">Completed</p>
-                    <p class="text-2xl font-bold text-olive"><?= $completed_count['total'] ?></p>
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-gray-500 text-sm font-medium">Completed</span>
+                        <i class="fas fa-check-double text-green-500"></i>
+                    </div>
+                    <p class="text-2xl font-bold text-gray-800"><?= $completed_count['total'] ?></p>
                 </div>
                 <div class="stats-card">
-                    <p class="text-sm text-gray-500">Cancelled</p>
-                    <p class="text-2xl font-bold text-olive"><?= $cancelled_count['total'] ?></p>
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-gray-500 text-sm font-medium">Cancelled</span>
+                        <i class="fas fa-times-circle text-red-500"></i>
+                    </div>
+                    <p class="text-2xl font-bold text-gray-800"><?= $cancelled_count['total'] ?></p>
                 </div>
             </div>
 
@@ -188,7 +303,7 @@ $cancelled_count = $conn->query("SELECT COUNT(*) as total FROM certificate_reque
                         <div class="appointment-card <?= $row['appointment_status'] ?>">
                             <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
                                 <div class="flex-1">
-                                    <div class="flex items-center gap-3 mb-2">
+                                    <div class="flex flex-wrap items-center gap-3 mb-2">
                                         <span class="transaction-code"><?= htmlspecialchars($row['transaction_code']) ?></span>
                                         <span class="status-badge status-<?= $row['appointment_status'] ?>">
                                             <?= ucfirst($row['appointment_status']) ?>
@@ -250,9 +365,8 @@ $cancelled_count = $conn->query("SELECT COUNT(*) as total FROM certificate_reque
                     </div>
                     <h3 class="text-xl font-bold text-gray-800 mb-2">No Appointments Yet</h3>
                     <p class="text-gray-600">Book your first appointment now!</p>
-                    <a href="book_appointment.php" class="inline-block mt-4 bg-olive text-black px-6 py-2 rounded-lg hover:bg-olive-light transition">
+                    <a href="book_appointment.php" class="inline-flex items-center mt-4 btn-primary">
                         <i class="fas fa-calendar-check mr-2"></i> Book Appointment
-                        </button>
                     </a>
                 </div>
             <?php endif; ?>

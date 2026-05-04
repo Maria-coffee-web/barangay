@@ -83,7 +83,7 @@ $cancelled_count = $conn->query("SELECT COUNT(*) as total FROM certificate_reque
             font-family: 'Inter', sans-serif;
         }
 
-        /* Color Palette - exactly like dashboard */
+        /* Staff Portal Color Palette */
         :root {
             --primary-dark: #144425;
             --primary: #46953D;
@@ -95,45 +95,20 @@ $cancelled_count = $conn->query("SELECT COUNT(*) as total FROM certificate_reque
             --gray-soft: #E2E8F0;
         }
 
-        .bg-primary-dark {
-            background-color: var(--primary-dark);
-        }
-
-        .bg-primary {
-            background-color: var(--primary);
-        }
-
-        .bg-secondary {
-            background-color: var(--secondary);
-        }
-
-        .bg-accent {
-            background-color: var(--accent);
-        }
-
-        .text-primary-dark {
-            color: var(--primary-dark);
-        }
-
-        .text-primary {
-            color: var(--primary);
-        }
-
-        .border-primary {
-            border-color: var(--primary);
-        }
+        .bg-primary-dark { background-color: var(--primary-dark); }
+        .bg-primary { background-color: var(--primary); }
+        .bg-secondary { background-color: var(--secondary); }
+        .bg-accent { background-color: var(--accent); }
+        .text-primary-dark { color: var(--primary-dark); }
+        .text-primary { color: var(--primary); }
+        .border-primary { border-color: var(--primary); }
 
         body {
             background-color: var(--bg-light);
             color: var(--text-dark);
         }
 
-        /* Navigation - exactly like dashboard */
-        .nav-gradient {
-            background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary) 100%);
-        }
-
-        /* Welcome Banner - exactly like dashboard */
+        /* Welcome Banner */
         .welcome-banner {
             background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary) 100%);
             border-radius: 24px;
@@ -141,6 +116,7 @@ $cancelled_count = $conn->query("SELECT COUNT(*) as total FROM certificate_reque
             color: white;
             position: relative;
             overflow: hidden;
+            margin-bottom: 2rem;
         }
 
         .welcome-banner::after {
@@ -154,7 +130,7 @@ $cancelled_count = $conn->query("SELECT COUNT(*) as total FROM certificate_reque
             border-radius: 50%;
         }
 
-        /* Stats Cards - exactly like dashboard */
+        /* Stats Cards - READ ONLY (no cursor, no hover effect) */
         .stats-card {
             background: white;
             border-radius: 20px;
@@ -162,12 +138,13 @@ $cancelled_count = $conn->query("SELECT COUNT(*) as total FROM certificate_reque
             box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
             transition: all 0.3s ease;
             border-bottom: 4px solid var(--primary);
-            cursor: pointer;
+            display: block;
         }
 
+        /* No hover effect, no cursor pointer - READ ONLY */
         .stats-card:hover {
-            transform: translateY(-5px);
-            box-shadow: 0 20px 25px -5px rgba(20, 68, 37, 0.15);
+            transform: none;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
         }
 
         .stats-card.active {
@@ -260,6 +237,10 @@ $cancelled_count = $conn->query("SELECT COUNT(*) as total FROM certificate_reque
             color: #991B1B;
         }
 
+        .nav-gradient {
+            background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary) 100%);
+        }
+
         /* Transaction Code */
         .transaction-code {
             font-family: monospace;
@@ -269,6 +250,29 @@ $cancelled_count = $conn->query("SELECT COUNT(*) as total FROM certificate_reque
             font-size: 0.9rem;
             font-weight: 600;
             color: var(--primary-dark);
+        }
+
+        /* Back Button */
+        .btn-back {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: whitesmoke;
+            color: black;
+            padding: 0.5rem 1.25rem;
+            border-radius: 30px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 10px rgba(30, 2, 2, 0.82);
+            margin-bottom: 1.5rem;
+            text-decoration: none;
+        }
+
+        .btn-back:hover {
+            background: var(--secondary);
+            color: var(--primary-dark);
+            transform: translateX(-5px);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15);
         }
 
         /* Buttons */
@@ -310,33 +314,45 @@ $cancelled_count = $conn->query("SELECT COUNT(*) as total FROM certificate_reque
             font-size: 0.875rem;
         }
 
-        /* Filter tabs */
-        .filter-tabs {
+        /* DROPDOWN FILTER - REPLACES FILTER TABS */
+        .filter-dropdown {
             display: flex;
-            gap: 0.5rem;
-            flex-wrap: wrap;
+            align-items: center;
+            gap: 1rem;
             margin-bottom: 1.5rem;
+            flex-wrap: wrap;
         }
 
-        .filter-tab {
-            padding: 0.5rem 1.5rem;
-            border-radius: 30px;
+        .filter-label {
+            font-size: 0.875rem;
             font-weight: 500;
-            transition: all 0.3s ease;
-            background: white;
-            border: 1px solid var(--gray-soft);
             color: var(--text-dark);
         }
 
-        .filter-tab:hover {
-            border-color: var(--primary);
-            color: var(--primary);
+        .filter-select {
+            padding: 0.5rem 2rem 0.5rem 1rem;
+            border-radius: 30px;
+            font-weight: 500;
+            background: white;
+            border: 1px solid var(--gray-soft);
+            color: var(--text-dark);
+            cursor: pointer;
+            font-size: 0.875rem;
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3E%3Cpath stroke='%236B7280' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 0.75rem center;
+            background-size: 1.25rem;
         }
 
-        .filter-tab.active {
-            background: var(--primary);
-            color: white;
+        .filter-select:hover {
             border-color: var(--primary);
+        }
+
+        .filter-select:focus {
+            outline: none;
+            border-color: var(--primary);
+            ring: 2px solid var(--primary);
         }
 
         /* Empty state */
@@ -360,75 +376,27 @@ $cancelled_count = $conn->query("SELECT COUNT(*) as total FROM certificate_reque
             color: var(--primary-dark);
             font-size: 2rem;
         }
+
+        /* Footer */
+        footer {
+            margin-top: 3rem;
+        }
     </style>
 </head>
 
-<body class="bg-gray-50">
-
-    <!-- Navigation -->
-    <nav class="nav-gradient text-white shadow-lg sticky top-0 z-50">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="flex justify-between items-center h-16">
-                <!-- Logo and Brand (left side) - REMOVED "Staff Portal" -->
-                <div class="flex items-center space-x-2 lg:space-x-3">
-                    <div class="bg-white p-1 rounded-full shadow-md">
-                        <img src="../assets/images/logo.jpg" alt="Logo" class="w-10 h-10 rounded-full object-cover">
-                    </div>
-                    <span class="text-xl font-bold text-white">Barangay San Roque</span>
-                </div>
-
-                <?php
-                // Tukuyin ang kasalukuyang page filename
-                $current_page = basename($_SERVER['PHP_SELF']);
-                ?>
-
-                <!-- Desktop Menu - CENTERED (COMPRESSED like resident) -->
-                <div class="hidden md:flex items-center justify-center flex-1 space-x-1 lg:space-x-2 xl:space-x-3">
-                    <a href="dashboard.php" class="px-1.5 lg:px-2 py-2 text-xs lg:text-sm font-medium whitespace-nowrap transition
-        <?php echo ($current_page == 'dashboard.php') ? 'text-white border-b-2 border-white' : 'text-white/90 hover:text-white'; ?>">
-                        Dashboard
-                    </a>
-                    <a href="appointments.php" class="px-1.5 lg:px-2 py-2 text-xs lg:text-sm font-medium whitespace-nowrap transition
-        <?php echo ($current_page == 'appointments.php') ? 'text-white border-b-2 border-white' : 'text-white/90 hover:text-white'; ?>">
-                        Appointments
-                    </a>
-                    <a href="blotter.php" class="px-1.5 lg:px-2 py-2 text-xs lg:text-sm font-medium whitespace-nowrap transition
-        <?php echo ($current_page == 'blotter.php') ? 'text-white border-b-2 border-white' : 'text-white/90 hover:text-white'; ?>">
-                        Blotter
-                    </a>
-                    <a href="incidents.php" class="px-1.5 lg:px-2 py-2 text-xs lg:text-sm font-medium whitespace-nowrap transition
-        <?php echo ($current_page == 'incidents.php') ? 'text-white border-b-2 border-white' : 'text-white/90 hover:text-white'; ?>">
-                        Incidents
-                    </a>
-                    <a href="announcements.php" class="px-1.5 lg:px-2 py-2 text-xs lg:text-sm font-medium whitespace-nowrap transition
-        <?php echo ($current_page == 'announcements.php') ? 'text-white border-b-2 border-white' : 'text-white/90 hover:text-white'; ?>">
-                        Announcements
-                    </a>
-                    <a href="profile.php" class="px-1.5 lg:px-2 py-2 text-xs lg:text-sm font-medium whitespace-nowrap transition
-        <?php echo ($current_page == 'profile.php') ? 'text-white border-b-2 border-white' : 'text-white/90 hover:text-white'; ?>">
-                        Profile
-                    </a>
-                </div>
-
-                <!-- User Menu (right side) - COMPACT: name and position only -->
-                <div class="flex items-center space-x-4">
-                    <div class="hidden md:block text-right">
-                        <p class="text-sm font-bold text-white whitespace-nowrap"><?= htmlspecialchars($staff['first_name'] . ' ' . $staff['last_name']) ?></p>
-                        <p class="text-xs text-white/80 font-medium whitespace-nowrap"><?= htmlspecialchars($staff['position'] ?? 'Staff') ?></p>
-                    </div>
-                    <a href="logout.php" onclick="return confirm('Are you sure you want to logout?')" class="bg-white/20 hover:bg-white/30 text-white px-4 py-2 rounded-lg transition text-sm font-medium backdrop-blur-sm flex items-center">
-                        <i class="fas fa-sign-out-alt mr-2"></i> Logout
-                    </a>
-                </div>
-            </div>
-        </div>
-    </nav>
+<body>
 
     <!-- Main Content -->
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
 
+        <!-- Back Button -->
+        <a href="dashboard.php" class="btn-back">
+            <i class="fas fa-arrow-left"></i>
+            <span>Back to Dashboard</span>
+        </a>
+
         <!-- Welcome Banner -->
-        <div class="welcome-banner mb-8">
+        <div class="welcome-banner">
             <div class="flex items-center justify-between relative z-10">
                 <div>
                     <h1 class="text-3xl font-bold mb-2">📅 Appointment Management</h1>
@@ -440,44 +408,49 @@ $cancelled_count = $conn->query("SELECT COUNT(*) as total FROM certificate_reque
             </div>
         </div>
 
-        <!-- Stats Cards - clickable filters -->
-        <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
-            <a href="?status=pending" class="stats-card <?php echo $status_filter == 'pending' ? 'active' : ''; ?>">
+        <!-- Stats Cards - READ ONLY (not clickable) -->
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-6 my-8">
+            <div class="stats-card <?php echo $status_filter == 'pending' ? 'active' : ''; ?>">
                 <p class="text-sm text-gray-500 font-medium">Pending</p>
                 <p class="text-3xl font-bold text-primary-dark"><?php echo $pending_count['total']; ?></p>
-            </a>
-            <a href="?status=confirmed" class="stats-card <?php echo $status_filter == 'confirmed' ? 'active' : ''; ?>">
+            </div>
+            <div class="stats-card <?php echo $status_filter == 'confirmed' ? 'active' : ''; ?>">
                 <p class="text-sm text-gray-500 font-medium">Confirmed</p>
                 <p class="text-3xl font-bold text-primary-dark"><?php echo $confirmed_count['total']; ?></p>
-            </a>
-            <a href="?status=completed" class="stats-card <?php echo $status_filter == 'completed' ? 'active' : ''; ?>">
+            </div>
+            <div class="stats-card <?php echo $status_filter == 'completed' ? 'active' : ''; ?>">
                 <p class="text-sm text-gray-500 font-medium">Completed</p>
                 <p class="text-3xl font-bold text-primary-dark"><?php echo $completed_count['total']; ?></p>
-            </a>
-            <a href="?status=cancelled" class="stats-card <?php echo $status_filter == 'cancelled' ? 'active' : ''; ?>">
+            </div>
+            <div class="stats-card <?php echo $status_filter == 'cancelled' ? 'active' : ''; ?>">
                 <p class="text-sm text-gray-500 font-medium">Cancelled</p>
                 <p class="text-3xl font-bold text-primary-dark"><?php echo $cancelled_count['total']; ?></p>
-            </a>
+            </div>
         </div>
 
-        <!-- Filter Tabs -->
-        <div class="filter-tabs">
-            <a href="?status=all" class="filter-tab <?php echo $status_filter == 'all' ? 'active' : ''; ?>">All Appointments</a>
-            <a href="?status=pending" class="filter-tab <?php echo $status_filter == 'pending' ? 'active' : ''; ?>">Pending</a>
-            <a href="?status=confirmed" class="filter-tab <?php echo $status_filter == 'confirmed' ? 'active' : ''; ?>">Confirmed</a>
-            <a href="?status=completed" class="filter-tab <?php echo $status_filter == 'completed' ? 'active' : ''; ?>">Completed</a>
-            <a href="?status=cancelled" class="filter-tab <?php echo $status_filter == 'cancelled' ? 'active' : ''; ?>">Cancelled</a>
+        <!-- DROPDOWN FILTER - replaces filter tabs -->
+        <div class="filter-dropdown">
+            <span class="filter-label">
+                <i class="fas fa-filter mr-1 text-primary"></i> Filter by status:
+            </span>
+            <select id="statusFilter" class="filter-select" onchange="window.location.href='?status=' + this.value">
+                <option value="all" <?php echo $status_filter == 'all' ? 'selected' : ''; ?>>All Appointments</option>
+                <option value="pending" <?php echo $status_filter == 'pending' ? 'selected' : ''; ?>>Pending</option>
+                <option value="confirmed" <?php echo $status_filter == 'confirmed' ? 'selected' : ''; ?>>Confirmed</option>
+                <option value="completed" <?php echo $status_filter == 'completed' ? 'selected' : ''; ?>>Completed</option>
+                <option value="cancelled" <?php echo $status_filter == 'cancelled' ? 'selected' : ''; ?>>Cancelled</option>
+            </select>
         </div>
 
         <!-- Success/Error Messages -->
         <?php if (isset($success)): ?>
-            <div class="bg-green-100 border border-green-400 text-green-700 px-4 py-3 rounded mb-4">
+            <div class="bg-green-100 border border-green-400 text-green-700 px-4 py-3 rounded-lg mb-4">
                 <i class="fas fa-check-circle mr-2"></i> <?php echo $success; ?>
             </div>
         <?php endif; ?>
 
         <?php if (isset($error)): ?>
-            <div class="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded mb-4">
+            <div class="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded-lg mb-4">
                 <i class="fas fa-exclamation-circle mr-2"></i> <?php echo $error; ?>
             </div>
         <?php endif; ?>
@@ -496,7 +469,6 @@ $cancelled_count = $conn->query("SELECT COUNT(*) as total FROM certificate_reque
                     <?php while ($row = $appointments->fetch_assoc()): ?>
                         <div class="appointment-card <?php echo $row['appointment_status']; ?>">
                             <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
-                                <!-- Left side - Resident Info -->
                                 <div class="flex-1">
                                     <div class="flex items-center gap-3 mb-2">
                                         <span class="transaction-code">
@@ -544,7 +516,6 @@ $cancelled_count = $conn->query("SELECT COUNT(*) as total FROM certificate_reque
                                     </div>
                                 </div>
 
-                                <!-- Right side - Actions -->
                                 <div class="flex flex-wrap gap-2">
                                     <?php if ($row['appointment_status'] == 'pending'): ?>
                                         <form method="POST" class="inline">
@@ -591,7 +562,6 @@ $cancelled_count = $conn->query("SELECT COUNT(*) as total FROM certificate_reque
                     <?php endwhile; ?>
                 </div>
             <?php else: ?>
-                <!-- Empty state -->
                 <div class="empty-state">
                     <div class="empty-state-icon">
                         <i class="fas fa-calendar-times"></i>
@@ -603,12 +573,12 @@ $cancelled_count = $conn->query("SELECT COUNT(*) as total FROM certificate_reque
         </div>
     </div>
 
-    <!-- Footer -->
-    <footer class="bg-white border-t mt-10 py-6">
-        <div class="max-w-7xl mx-auto px-4 text-center">
-            <p class="text-gray-500 text-sm">© <?php echo date('Y'); ?> Barangay San Roque - Staff Portal</p>
+    <footer class="nav-gradient text-white py-6">
+        <div class="text-center">
+            <p class="text-white/80 text-sm">© <?php echo date('Y'); ?> Barangay San Roque, Marikina City. All rights reserved.</p>
         </div>
     </footer>
+
 </body>
 
 </html>

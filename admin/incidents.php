@@ -1,13 +1,12 @@
+<!-- incidents -->
 <?php
 require_once __DIR__ . '/../includes/config.php';
 require_once __DIR__ . '/../includes/auth.php';
 
-// Start session only if not already started
 if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
 
-// Check if user is logged in and is admin
 if (!isset($_SESSION['user_id']) || $_SESSION['user_role'] != 'admin') {
     header('Location: login.php');
     exit;
@@ -15,11 +14,9 @@ if (!isset($_SESSION['user_id']) || $_SESSION['user_role'] != 'admin') {
 
 $conn = new mysqli(DB_HOST, DB_USER, DB_PASS, DB_NAME);
 
-// Handle status filter
 $status_filter = isset($_GET['status']) ? $_GET['status'] : '';
 $search = isset($_GET['search']) ? $_GET['search'] : '';
 
-// Build query
 $query = "SELECT ir.*, u.first_name, u.last_name, u.email 
           FROM incident_reports ir 
           JOIN users u ON ir.complainant_id = u.id 
@@ -36,7 +33,6 @@ if (!empty($search)) {
 $query .= " ORDER BY ir.created_at DESC";
 $incidents = $conn->query($query);
 
-// Get counts for stats
 $pending_count = $conn->query("SELECT COUNT(*) as total FROM incident_reports WHERE status = 'pending'")->fetch_assoc();
 $investigating_count = $conn->query("SELECT COUNT(*) as total FROM incident_reports WHERE status = 'investigating'")->fetch_assoc();
 $resolved_count = $conn->query("SELECT COUNT(*) as total FROM incident_reports WHERE status = 'resolved'")->fetch_assoc();
@@ -58,7 +54,6 @@ $dismissed_count = $conn->query("SELECT COUNT(*) as total FROM incident_reports 
             box-sizing: border-box;
         }
 
-        /* Dark theme colors - matching dashboard */
         :root {
             --bg-dark: #0f1219;
             --bg-card: #1a1f2e;
@@ -140,7 +135,6 @@ $dismissed_count = $conn->query("SELECT COUNT(*) as total FROM incident_reports 
             background: var(--bg-dark);
         }
 
-        /* Sidebar */
         .sidebar {
             background: var(--bg-sidebar);
             color: var(--text-light);
@@ -213,7 +207,6 @@ $dismissed_count = $conn->query("SELECT COUNT(*) as total FROM incident_reports 
             font-weight: 700;
         }
 
-        /* Stats grid */
         .stats-grid {
             display: grid;
             grid-template-columns: repeat(4, 1fr);
@@ -242,7 +235,6 @@ $dismissed_count = $conn->query("SELECT COUNT(*) as total FROM incident_reports 
             margin-top: 4px;
         }
 
-        /* Filter card */
         .filter-card {
             background: var(--bg-card);
             border: 1px solid var(--border-dark);
@@ -293,7 +285,6 @@ $dismissed_count = $conn->query("SELECT COUNT(*) as total FROM incident_reports 
             transform: translateY(-2px);
         }
 
-        /* Table container */
         .table-container {
             background: var(--bg-card);
             border: 1px solid var(--border-dark);
@@ -327,7 +318,10 @@ $dismissed_count = $conn->query("SELECT COUNT(*) as total FROM incident_reports 
             background: var(--bg-input);
         }
 
-        /* Status badges */
+        .status-dropdown option {
+            background-color: var(--bg-card);
+            color: var(--text-light);
+        }
         .status-badge {
             padding: 4px 8px;
             border-radius: 9999px;
@@ -336,27 +330,11 @@ $dismissed_count = $conn->query("SELECT COUNT(*) as total FROM incident_reports 
             display: inline-block;
         }
 
-        .status-pending {
-            background: #854d0e;
-            color: #fef9c3;
-        }
+        .status-dropdown.status-pending { color: #fef9c3; border-color: #854d0e; }
+        .status-dropdown.status-investigating { color: #dbeafe; border-color: #1e40af; }
+        .status-dropdown.status-resolved { color: #dcfce7; border-color: #166534; }
+        .status-dropdown.status-dismissed { color: #fee2e2; border-color: #991b1b; }
 
-        .status-investigating {
-            background: #1e40af;
-            color: #dbeafe;
-        }
-
-        .status-resolved {
-            background: #166534;
-            color: #dcfce7;
-        }
-
-        .status-dismissed {
-            background: #991b1b;
-            color: #fee2e2;
-        }
-
-        /* Action buttons */
         .action-btn {
             color: var(--text-muted);
             margin: 0 4px;
@@ -368,7 +346,6 @@ $dismissed_count = $conn->query("SELECT COUNT(*) as total FROM incident_reports 
             transform: scale(1.1);
         }
 
-        /* Responsive */
         @media (max-width: 1280px) {
             .stats-grid {
                 grid-template-columns: repeat(2, 1fr);
@@ -410,7 +387,6 @@ $dismissed_count = $conn->query("SELECT COUNT(*) as total FROM incident_reports 
 
 <body>
     <div class="dashboard-container">
-        <!-- Sidebar -->
         <div class="sidebar">
             <div class="p-6 text-center border-b border-dark">
                 <div class="flex justify-center mb-4">
@@ -428,7 +404,6 @@ $dismissed_count = $conn->query("SELECT COUNT(*) as total FROM incident_reports 
             </div>
 
             <nav class="flex-1 py-4">
-                <!-- Main Navigation -->
                 <a href="dashboard.php" class="menu-item"><i class="fas fa-tachometer-alt"></i>Dashboard</a>
                 <a href="residents/index.php" class="menu-item"><i class="fas fa-users"></i>Residents</a>
                 <a href="staff/index.php" class="menu-item"><i class="fas fa-user-tie"></i>Staff</a>
@@ -436,7 +411,6 @@ $dismissed_count = $conn->query("SELECT COUNT(*) as total FROM incident_reports 
                 <a href="incidents.php" class="menu-item active"><i class="fas fa-exclamation-triangle"></i>Incidents</a>
                 <a href="announcements.php" class="menu-item"><i class="fas fa-bullhorn"></i>Announcements</a>
 
-                <!-- REPORTS SECTION -->
                 <div class="border-t border-dark my-2"></div>
                 <p class="text-xs uppercase tracking-wider text-muted px-4 py-1">REPORTS</p>
 
@@ -444,25 +418,21 @@ $dismissed_count = $conn->query("SELECT COUNT(*) as total FROM incident_reports 
                 <a href="demographics.php" class="menu-item"><i class="fas fa-users"></i>Demographics</a>
                 <a href="incident_reports.php" class="menu-item"><i class="fas fa-chart-line"></i>Incident Reports</a>
 
-                <!-- Profile -->
                 <div class="border-t border-dark my-2"></div>
                 <a href="profile.php" class="menu-item"><i class="fas fa-user-circle"></i>Profile</a>
             </nav>
 
-            <!-- Logout -->
             <div class="p-4 border-t border-dark">
                 <a href="logout.php" class="menu-item hover:bg-red-600/20"><i class="fas fa-sign-out-alt"></i>Logout</a>
             </div>
         </div>
 
-        <!-- Main Content -->
         <div class="main-content">
             <div class="content-wrapper">
                 <div class="page-header">
                     <h1>Incident Reports</h1>
                 </div>
 
-                <!-- Stats Cards -->
                 <div class="stats-grid">
                     <div class="stat-card"><strong>Pending</strong><span><?= $pending_count['total'] ?></span></div>
                     <div class="stat-card"><strong>Investigating</strong><span><?= $investigating_count['total'] ?></span></div>
@@ -470,7 +440,6 @@ $dismissed_count = $conn->query("SELECT COUNT(*) as total FROM incident_reports 
                     <div class="stat-card"><strong>Dismissed</strong><span><?= $dismissed_count['total'] ?></span></div>
                 </div>
 
-                <!-- Filter Section -->
                 <div class="filter-card">
                     <div class="flex flex-wrap gap-4 items-end">
                         <div class="flex-1 min-w-[200px]">
@@ -497,7 +466,6 @@ $dismissed_count = $conn->query("SELECT COUNT(*) as total FROM incident_reports 
                     </div>
                 </div>
 
-                <!-- Incidents Table -->
                 <div class="table-container">
                     <table>
                         <thead>
@@ -522,14 +490,23 @@ $dismissed_count = $conn->query("SELECT COUNT(*) as total FROM incident_reports 
                                         </td>
                                         <td><?= htmlspecialchars($row['incident_type']) ?></td>
                                         <td>
-                                            <?= date('M d, Y', strtotime($row['incident_date'])) ?>
-                                            <div class="text-xs text-muted"><?= date('h:i A', strtotime($row['incident_time'])) ?></div>
+                                            <?= date('M d, Y', strtotime($row['created_at'])) ?>
+                                            
+                                            <div class="text-xs text-muted">
+                                                <?= date('h:i A', strtotime($row['created_at'])) ?>
+                                            </div>
                                         </td>
                                         <td><?= htmlspecialchars($row['location']) ?></td>
                                         <td>
-                                            <span class="status-badge status-<?= $row['status'] ?>">
-                                                <?= ucfirst($row['status']) ?>
-                                            </span>
+                                            <select 
+                                                onchange="updateStatus(<?= $row['id'] ?>, this.value)"
+                                                class="status-dropdown status-<?= $row['status'] ?> bg-transparent border border-dark rounded px-2 py-1 text-xs font-semibold focus:outline-none cursor-pointer"
+                                            >
+                                                <option value="pending" <?= $row['status'] == 'pending' ? 'selected' : '' ?>>Pending</option>
+                                                <option value="investigating" <?= $row['status'] == 'investigating' ? 'selected' : '' ?>>Investigating</option>
+                                                <option value="resolved" <?= $row['status'] == 'resolved' ? 'selected' : '' ?>>Resolved</option>
+                                                <option value="dismissed" <?= $row['status'] == 'dismissed' ? 'selected' : '' ?>>Dismissed</option>
+                                            </select>
                                         </td>
                                         <td>
                                             <a href="view_incident.php?id=<?= $row['id'] ?>" class="action-btn" title="View">
@@ -567,7 +544,7 @@ $dismissed_count = $conn->query("SELECT COUNT(*) as total FROM incident_reports 
         </tr>
     `;
 
-            fetch(`admin_incidents_api.php?search=${encodeURIComponent(search)}&status=${encodeURIComponent(status)}`)
+            fetch(admin_incidents_api.php?search=${encodeURIComponent(search)}&status=${encodeURIComponent(status)})
                 .then(response => response.text())
                 .then(data => {
                     document.getElementById('incidentsTableBody').innerHTML = data;
@@ -585,6 +562,29 @@ $dismissed_count = $conn->query("SELECT COUNT(*) as total FROM incident_reports 
         }
 
         document.addEventListener('DOMContentLoaded', filterIncidents);
+
+        function updateStatus(id, newStatus) {
+        const formData = new FormData();
+        formData.append('id', id);
+        formData.append('status', newStatus);
+
+        fetch('update_incident_status.php', {
+            method: 'POST',
+            body: formData
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                const selectElement = event.target;
+                selectElement.className = status-dropdown status-${newStatus} bg-transparent border border-dark rounded px-2 py-1 text-xs font-semibold focus:outline-none cursor-pointer;
+                
+                console.log('Status updated successfully');
+            } else {
+                alert('Error updating status: ' + data.message);
+            }
+        })
+        .catch(error => console.error('Error:', error));
+    }
     </script>
 
 </body>
